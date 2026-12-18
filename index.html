@@ -387,6 +387,32 @@ label.check input { width: 18px; height: 18px; margin: 3px 0 0; accent-color: va
 .brow .v { text-align: right; font: 600 1.25rem/1 var(--num); font-variant-numeric: tabular-nums; }
 .brow .nox { line-height: 1.25; }
 
+/* ---------- Konto & online speichern ---------- */
+input[type=email], input[type=password] { width: 100%; height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--bg); transition: border-color .2s, box-shadow .2s; }
+input[type=email]:hover, input[type=password]:hover { border-color: var(--line-2); }
+input[type=email]:focus, input[type=password]:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-2); }
+#cloud.login { padding: 7px 14px; }
+#cloud.cloud { position: relative; }
+#cloud .cdot { position: absolute; right: 6px; bottom: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); transition: background .3s; }
+#cloud.pending .cdot, #cloud.saving .cdot { background: var(--line-2); }
+#cloud.saving .cdot { animation: blink 1s ease-in-out infinite; }
+#cloud.offline .cdot { background: var(--s1); }
+#cloud.error .cdot, #cloud.conflict .cdot { background: var(--low); }
+@keyframes blink { 50% { opacity: .3; } }
+.dbox { display: grid; gap: 14px; }
+.dbox details { border-top: 1px solid var(--line); padding-top: 10px; }
+.dbox .foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+.pwf { display: grid; gap: 10px; justify-items: start; }
+.pwf label { width: 100%; }
+.btn.danger-fill { background: var(--low); color: var(--surface); }
+.btn.danger-fill:hover { background: color-mix(in oklab, var(--low) 85%, var(--ink)); }
+.btn:disabled { opacity: .55; cursor: progress; }
+.prose { max-width: 760px; }
+.prose h1 { font-size: 1.9rem; margin-bottom: 4px; }
+.prose h2 { font-size: 1.1rem; margin: 26px 0 8px; }
+.prose p, .prose li { max-width: 68ch; }
+.prose ul { padding-left: 20px; margin: 8px 0; }
+
 /* ---------- Notenblatt ---------- */
 .inl { display: flex; align-items: center; gap: 10px; }
 .inl select { width: auto; height: 40px; }
@@ -462,6 +488,11 @@ table.chain { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 .chain input.cell[readonly] { border: 0; background: var(--bg); }
 .chain input.cell:focus { outline: 0; border: 1px solid var(--accent); box-shadow: 0 0 0 3px var(--accent-2); }
 
+@media (max-width: 980px) {
+  header { flex-wrap: wrap; gap: 10px; }
+  #nav { order: 3; width: 100%; }
+  #nav a { flex: 1; text-align: center; }
+}
 @media (max-width: 900px) {
   .subj { grid-template-columns: 150px minmax(0, 1fr) 56px 150px; gap: 14px; }
 }
@@ -538,6 +569,7 @@ table.chain { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
     <a href="#/rechner" data-nav="calc">Rechner</a>
     <a href="#/endnote" data-nav="efz">Endnote</a>
   </nav>
+  <button id="cloud" data-act="account" hidden></button>
   <button class="icon" popovertarget="menu" aria-label="Einstellungen">
     <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
   </button>
@@ -553,6 +585,7 @@ table.chain { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
   <button class="item" data-act="import">Sicherung laden</button>
   <button class="item" data-act="sample" id="m-sample">Beispieldaten laden</button>
   <button class="item low" data-act="clear">Alles löschen</button>
+  <a class="item" href="#/datenschutz" id="m-privacy" hidden>Datenschutz</a>
 </div>
 <input type="file" id="file" accept=".json,application/json" hidden>
 <input type="file" id="xfile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
@@ -810,6 +843,7 @@ function save() {
   let ok = true;
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { ok = false; }
   $("#warn").hidden = ok;
+  markChanged();                         // angemeldet: kurz danach auch online speichern
 }
 
 const subject = id => state.subjects.find(s => s.id === id);
@@ -1000,12 +1034,13 @@ function route() {
   if (a === "rechner") return { name: "calc", nav: "calc" };
   if (a === "kalender") return { name: "cal", nav: "cal" };
   if (a === "blatt") return { name: "sheet", id: b === "bm" ? "bm" : "it", nav: "sheet" };
+  if (a === "datenschutz") return { name: "privacy", nav: "" };
   if (a === "endnote") return { name: b === "bm" ? "bm" : "efz", nav: "efz" };
   if (a === "semester") return semester(b) ? { name: "home", id: b, nav: b === state.cur ? "home" : "sems" } : { name: "sems", nav: "sems" };
   if (a === "fach" && subject(b)) return { name: "subject", id: b, nav: subject(b).sem === state.cur ? "home" : "sems" };
   return { name: "home", id: state.cur, nav: "home" };
 }
-const VIEWS = { home: viewHome, cal: viewCal, sems: viewSems, calc: viewCalc, efz: viewEfz, bm: viewBm, subject: viewSubject, sheet: viewSheet };
+const VIEWS = { home: viewHome, cal: viewCal, sems: viewSems, calc: viewCalc, efz: viewEfz, bm: viewBm, subject: viewSubject, sheet: viewSheet, privacy: () => viewPrivacy() };
 function render() {
   const r = route(), key = r.name + (r.id || ""), fresh = key !== shownRoute;
   shownRoute = key;
@@ -1929,6 +1964,8 @@ const submit = {
 dlg.addEventListener("submit", e => {
   e.preventDefault();
   const f = e.target, v = Object.fromEntries(new FormData(f));
+  if (f.dataset.form === "login") return doLogin(f, v);
+  if (f.dataset.form === "pw") return doPassword(f, v);
   let ok = true;
   const fail = (k, msg) => { ok = false; $(".err", f).textContent = msg; $$("input", f).forEach(i => i.setAttribute("aria-invalid", i.name === k)); const el = f.elements[k]; el.closest("details")?.setAttribute("open", ""); el.focus(); };
   submit[f.dataset.form](v, k => Calc.parse(v[k]), f.dataset, fail);
@@ -1997,6 +2034,13 @@ const acts = {
   "add-mod": d => openMod(d.kind), "edit-mod": d => openMod(d.kind, d.id),
   "del-mod": d => change(d.kind === "uk" ? "Kurs entfernt" : "Modul entfernt", () => { const k = d.kind === "uk" ? "uk" : "mods"; state.sheet[k] = state.sheet[k].filter(x => x.id !== d.id); }),
   xlsx: () => $("#xfile").click(),
+  account: () => (me() ? openAccount() : openLogin()),
+  "login-mode": d => openLogin(d.v),
+  pick: d => pick(d.v),
+  "sync-now": () => { cloud.dirty ? push() : pull(); },
+  logout: () => logout(),
+  "del-account": () => confirmDelete(),
+  "del-account-now": () => deleteAccount(),
 };
 function press(group, btn) { $$("button", group).forEach(x => { const on = x === btn; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); movePill(group); }
 document.addEventListener("click", e => {
@@ -2038,6 +2082,243 @@ $("#file").addEventListener("change", async e => {
   change("Sicherung geladen", () => { state = d; }); applyTheme();
 });
 
+/* =====================================================================
+   6. Online speichern mit Supabase
+   Anmeldung mit E-Mail und Passwort, eine Zeile pro Person. Die Datenbank
+   lässt jede Person nur ihre eigene Zeile lesen und ändern (Row Level
+   Security, siehe supabase-setup.sql). Ohne Anmeldung bleibt alles lokal.
+   ===================================================================== */
+const CLOUD = {
+  url: "https://dpwsrmnsdhwsoarizgon.supabase.co",   // Supabase → Project Settings → Data API → Project URL, z. B. https://abcd1234.supabase.co
+  key: "sb_publishable_dzY_JxZvFET7gWT8ELHh4g_VMsKBrF3",   // Supabase → Project Settings → API Keys → Publishable key (sb_publishable_…). Nie den Secret key!
+};
+const OWNER = { name: "Mika Blättler", mail: "mika.blaettler@gmail.com" };   // Verantwortliche Person für die Datenschutzerklärung
+const CKEY = "notenstand.cloud";
+const cloudOn = () => !!(CLOUD.url && CLOUD.key);
+const loadCloud = () => { try { return JSON.parse(localStorage.getItem(CKEY)) || {}; } catch { return {}; } };
+let cloud = loadCloud();                 // { session, base: updated_at des letzten Abgleichs, dirty }
+let lastJson = "", syncTimer = null, syncing = false, refreshing = null, sync = { st: "ok", msg: "" };
+const keepCloud = () => { try { localStorage.setItem(CKEY, JSON.stringify(cloud)); } catch {} };
+const me = () => cloud.session?.user ?? null;
+
+async function api(path, { method = "GET", body, auth = true, prefer } = {}) {
+  const h = { apikey: CLOUD.key, "Content-Type": "application/json" };
+  if (auth) h.Authorization = "Bearer " + await accessToken();
+  if (prefer) h.Prefer = prefer;
+  let r;
+  try { r = await fetch(CLOUD.url.replace(/\/+$/, "") + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) }); }
+  catch { throw Object.assign(new Error("Keine Verbindung"), { code: "offline" }); }
+  let data = null; try { const t = await r.text(); data = t ? JSON.parse(t) : null; } catch {}
+  if (!r.ok) throw Object.assign(new Error(data?.msg || data?.message || data?.error_description || `Fehler ${r.status}`), { code: data?.error_code || data?.code || data?.error || r.status, status: r.status });
+  return data;
+}
+function setSession(d) {
+  if (!d?.access_token) throw Object.assign(new Error("Keine Anmeldung erhalten"), { code: "no_session" });
+  cloud.session = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at ?? Math.floor(Date.now() / 1000) + (d.expires_in ?? 3600), user: { id: d.user.id, email: d.user.email } };
+  keepCloud();
+}
+/** Gültiges Zugangstoken, erneuert es kurz vor Ablauf. */
+async function accessToken() {
+  const s = cloud.session;
+  if (!s) throw Object.assign(new Error("Nicht angemeldet"), { code: "auth" });
+  if (Date.now() / 1000 < s.expires_at - 60) return s.access_token;
+  refreshing ??= api("/auth/v1/token?grant_type=refresh_token", { method: "POST", auth: false, body: { refresh_token: s.refresh_token } })
+    .then(setSession, e => { if (e.code !== "offline") endSession("Deine Anmeldung ist abgelaufen. Melde dich neu an."); throw e; })
+    .finally(() => { refreshing = null; });
+  await refreshing;
+  return cloud.session.access_token;
+}
+const authMsg = e => ({
+  invalid_credentials: "E-Mail oder Passwort stimmt nicht.", invalid_grant: "E-Mail oder Passwort stimmt nicht.",
+  user_already_exists: "Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.", email_exists: "Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.",
+  weak_password: "Dieses Passwort ist zu schwach. Nimm ein längeres.", same_password: "Das ist schon dein Passwort.",
+  email_address_invalid: "Diese E-Mail-Adresse ist ungültig.", validation_failed: "Prüf die E-Mail-Adresse.",
+  over_request_rate_limit: "Zu viele Versuche. Warte kurz und versuch es nochmals.", over_email_send_rate_limit: "Zu viele Versuche. Warte kurz und versuch es nochmals.",
+  signup_disabled: "Neue Konten sind im Moment nicht möglich.", email_not_confirmed: "Die E-Mail-Bestätigung ist in Supabase noch eingeschaltet (Authentication → Sign In / Providers → Confirm email ausschalten).",
+  no_session: "Konto erstellt, aber die E-Mail-Bestätigung ist in Supabase noch eingeschaltet. Schalte «Confirm email» aus.",
+  offline: "Keine Verbindung zum Internet.",
+}[e.code] ?? `Das hat nicht geklappt (${e.message}).`);
+
+/** Hat dieser Browser schon eigene Noten? */
+const hasData = st => st.subjects.length > 0 || st.sheet.mods.length > 0 || st.sheet.uk.length > 0
+  || Object.values(st.sheet.bm).some(a => a.some(v => v != null)) || st.semesters.some(s => Object.keys(s.avg).length);
+function setSync(st, msg = "") { sync = { st, msg }; cloudUi(); }
+/** Wird bei jedem Speichern aufgerufen: merkt sich die Änderung und lädt sie kurz danach hoch. */
+function markChanged() {
+  const j = JSON.stringify(state);
+  if (j === lastJson) return;
+  lastJson = j;
+  if (!me()) return;
+  cloud.dirty = true; keepCloud(); setSync("pending");
+  clearTimeout(syncTimer); syncTimer = setTimeout(push, 1500);
+}
+async function push() {
+  clearTimeout(syncTimer);
+  if (!me() || !cloud.dirty) return;
+  if (syncing) { syncTimer = setTimeout(push, 800); return; }
+  syncing = true; setSync("saving");
+  const sent = JSON.stringify(state);
+  try {
+    const rows = cloud.base
+      ? await api(`/rest/v1/notenstand?user_id=eq.${me().id}&updated_at=eq.${encodeURIComponent(cloud.base)}&select=updated_at`, { method: "PATCH", body: { data: state }, prefer: "return=representation" })
+      : await api("/rest/v1/notenstand?select=updated_at", { method: "POST", body: { data: state }, prefer: "return=representation" });
+    if (!rows?.length) { syncing = false; return pull({ clash: true }); }    // jemand anders war schneller
+    cloud.base = rows[0].updated_at; cloud.dirty = JSON.stringify(state) !== sent; keepCloud();
+    setSync(cloud.dirty ? "pending" : "ok");
+    if (cloud.dirty) syncTimer = setTimeout(push, 800);
+  } catch (e) {
+    if (e.code === "23505") { syncing = false; return pull({ clash: true }); }   // Zeile gibt es schon
+    setSync(e.code === "offline" ? "offline" : "error", e.message);
+  } finally { syncing = false; }
+}
+/** Holt den Stand aus der Datenbank. first: erste Anmeldung auf diesem Gerät. clash: Speichern ist auf einen neueren Stand gestossen. */
+async function pull({ first = false, clash = false } = {}) {
+  if (!me() || syncing) return;
+  syncing = true;
+  let row;
+  try { row = (await api("/rest/v1/notenstand?select=data,updated_at"))?.[0]; }
+  catch (e) { syncing = false; return setSync(e.code === "offline" ? "offline" : "error", e.message); }
+  syncing = false;
+  if (!row) {                                   // neues Konto: noch keine Zeile
+    cloud.base = null;
+    if (first && hasData(state)) return choose(null, "fresh");
+    cloud.dirty = true; keepCloud(); return push();
+  }
+  if (row.updated_at === cloud.base && !clash) return cloud.dirty ? push() : setSync("ok");
+  const same = JSON.stringify(clean(row.data)) === JSON.stringify(state);
+  if (same) { cloud.base = row.updated_at; cloud.dirty = false; keepCloud(); return setSync("ok"); }
+  if (first && hasData(state)) return choose(row, "both");
+  if (cloud.dirty && !first) return choose(row, "clash");
+  adopt(row);
+}
+function adopt(row) {
+  const d = clean(row.data);
+  if (!d) return setSync("error", "Die gespeicherten Daten sind beschädigt.");
+  state = d; cloud.base = row.updated_at; cloud.dirty = false; keepCloud();
+  lastJson = JSON.stringify(state);
+  try { localStorage.setItem(KEY, lastJson); } catch {}
+  applyTheme(); render(); setSync("ok");
+}
+/** Fragt, welcher Stand gilt, wenn zwei verschiedene da sind. Nie still überschreiben. */
+let pending = null;
+function choose(row, kind) {
+  pending = row; setSync("conflict");
+  const when = row ? new Date(row.updated_at).toLocaleString("de-CH", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  const text = {
+    fresh: ["Noten übernehmen?", "In diesem Browser sind schon Noten gespeichert. Sollen sie in dein Konto?", "Ja, übernehmen", "Nein, leer beginnen"],
+    both: ["Welche Noten gelten?", `Dein Konto hat schon Noten (zuletzt gespeichert am ${when}). In diesem Browser sind andere gespeichert.`, "Die aus diesem Browser", "Die aus dem Konto"],
+    clash: ["Auf zwei Geräten geändert", `Deine Noten wurden am ${when} auf einem anderen Gerät gespeichert, während du hier auch etwas geändert hast. Welchen Stand willst du behalten?`, "Den von diesem Gerät", "Den anderen"],
+  }[kind];
+  dlg.innerHTML = `<div class="dbox"><h2 id="dlg-title">${text[0]}</h2><p>${text[1]}</p><p class="hint">Der andere Stand wird dabei ersetzt.</p>
+    <div class="foot"><button class="btn quiet" data-act="pick" data-v="${kind === "fresh" ? "blank" : "remote"}">${text[3]}</button><button class="btn" data-act="pick" data-v="local">${text[2]}</button></div></div>`;
+  if (!dlg.open) dlg.showModal();
+}
+function pick(v) {
+  const row = pending; pending = null; dlg.close();
+  if (v === "remote") return adopt(row);
+  if (v === "blank") { state = { ...blank(), theme: state.theme }; lastJson = JSON.stringify(state); try { localStorage.setItem(KEY, lastJson); } catch {} render(); }
+  cloud.base = row?.updated_at ?? null; cloud.dirty = true; keepCloud(); push();
+}
+/** Meldet lokal ab und räumt die Noten aus diesem Browser, damit die nächste Person sie nicht sieht. */
+function endSession(msg) {
+  clearTimeout(syncTimer);
+  cloud = {}; keepCloud();
+  state = { ...blank(), theme: state.theme }; lastJson = JSON.stringify(state);
+  try { localStorage.setItem(KEY, lastJson); } catch {}
+  if (dlg.open) dlg.close();
+  tip.classList.remove("on");
+  applyTheme(); render(); setSync("ok");
+  if (msg) toast(msg);
+}
+
+/* ---- Oberfläche: Knopf oben, Dialoge, Datenschutz ---- */
+const CLOUD_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10.5a4 4 0 00.6-7.95A6 6 0 006.4 9.1 4.5 4.5 0 007 18z"/></svg>`;
+const SYNC_TEXT = { ok: "Online gespeichert", pending: "Änderungen werden gleich gespeichert", saving: "Wird gespeichert …", offline: "Offline. Wird gespeichert, sobald du wieder online bist.", error: "Speichern fehlgeschlagen", conflict: "Bitte wähle, welcher Stand gilt" };
+function cloudUi() {
+  const b = $("#cloud"); if (!b) return;
+  b.hidden = !cloudOn(); $("#m-privacy").hidden = !cloudOn();
+  if (!me()) { b.className = "btn quiet login"; b.textContent = "Anmelden"; b.removeAttribute("data-tip"); b.setAttribute("aria-label", "Anmelden oder Konto erstellen"); return; }
+  b.className = `icon cloud ${sync.st}`; b.innerHTML = `${CLOUD_ICON}<i class="cdot"></i>`;
+  const t = SYNC_TEXT[sync.st] + (sync.st === "error" && sync.msg ? `: ${sync.msg}` : "");
+  b.dataset.tip = `${me().email}\n${t}`; b.setAttribute("aria-label", `Konto, ${t}`);
+  const st = $("#acc-st"); if (st) { st.textContent = t; st.className = sync.st === "error" ? "err" : "muted"; }
+}
+function openLogin(mode = "in") {
+  const up = mode === "up";
+  dlg.innerHTML = `<form method="dialog" novalidate data-form="login" data-mode="${mode}"><h2 id="dlg-title">${up ? "Konto erstellen" : "Anmelden"}</h2>
+    <p class="muted" style="margin-top:-8px">${up ? "Dann sind deine Noten online gespeichert und auf allen Geräten gleich." : "Mit deinem Konto siehst du deine Noten auf jedem Gerät."}</p>
+    ${field("email", "E-Mail", "", `type="email" autocomplete="email" maxlength="200" autofocus`)}
+    ${field("pw", "Passwort", "", `type="password" autocomplete="${up ? "new-password" : "current-password"}" maxlength="72"`)}
+    ${up ? `<p class="hint" style="margin-top:-8px">Mindestens 8 Zeichen. Merk es dir gut: Zurücksetzen per E-Mail geht im Moment nicht.</p>
+      <label class="check"><input type="checkbox" name="ok"><span>Ich habe die <a href="#/datenschutz" data-act="close">Datenschutzerklärung</a> gelesen.</span></label>` : ""}
+    <p class="err" role="alert"></p>
+    <div class="foot"><button type="button" class="btn quiet" data-act="login-mode" data-v="${up ? "in" : "up"}" style="margin-right:auto;margin-left:-8px">${up ? "Ich habe schon ein Konto" : "Neues Konto erstellen"}</button>
+      <button class="btn">${up ? "Konto erstellen" : "Anmelden"}</button></div></form>`;
+  if (!dlg.open) dlg.showModal();
+}
+async function doLogin(f, v) {
+  const up = f.dataset.mode === "up", err = $(".err", f), btn = $("button:not([type])", f);
+  const fail = (k, msg) => { err.textContent = msg; $$("input", f).forEach(i => i.setAttribute("aria-invalid", i.name === k)); f.elements[k]?.focus(); };
+  const email = v.email.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail("email", "Gib eine gültige E-Mail-Adresse ein.");
+  if (up && v.pw.length < 8) return fail("pw", "Das Passwort braucht mindestens 8 Zeichen.");
+  if (!v.pw) return fail("pw", "Gib dein Passwort ein.");
+  if (up && !v.ok) return fail("ok", "Bitte bestätige, dass du die Datenschutzerklärung gelesen hast.");
+  btn.disabled = true; err.textContent = "";
+  try {
+    setSession(await api(up ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password", { method: "POST", auth: false, body: { email, password: v.pw } }));
+  } catch (e) { btn.disabled = false; return fail(e.code === "weak_password" ? "pw" : "email", authMsg(e)); }
+  cloud.base = null; cloud.dirty = false; keepCloud();
+  dlg.close(); cloudUi(); toast(up ? "Konto erstellt" : "Angemeldet");
+  pull({ first: true });
+}
+function openAccount() {
+  dlg.innerHTML = `<div class="dbox"><h2 id="dlg-title">Dein Konto</h2><p style="margin-top:-6px">${esc(me().email)}</p><p id="acc-st" class="muted"></p>
+    <div class="row"><button class="btn quiet" data-act="sync-now">Jetzt abgleichen</button><button class="btn quiet" data-act="logout">Abmelden</button></div>
+    <details><summary>Passwort ändern</summary><form novalidate data-form="pw" class="pwf">${field("pw", "Neues Passwort", "", `type="password" autocomplete="new-password" maxlength="72"`)}<p class="err" role="alert"></p><button class="btn quiet">Passwort ändern</button></form></details>
+    <details><summary>Konto löschen</summary><p>Löscht dein Konto und alle Noten in der Datenbank. Das kann man nicht rückgängig machen.</p><button class="btn danger" data-act="del-account" style="margin-top:10px">Konto und Noten löschen</button></details>
+    <div class="foot"><a href="#/datenschutz" data-act="close" class="muted small" style="margin-right:auto;align-self:center">Datenschutz</a><button class="btn" data-act="close">Fertig</button></div></div>`;
+  if (!dlg.open) dlg.showModal();
+  cloudUi();
+}
+async function doPassword(f, v) {
+  const err = $(".err", f), inp = f.elements.pw;
+  if (v.pw.length < 8) { err.textContent = "Das Passwort braucht mindestens 8 Zeichen."; inp.setAttribute("aria-invalid", true); return inp.focus(); }
+  try { await api("/auth/v1/user", { method: "PUT", body: { password: v.pw } }); } catch (e) { err.textContent = authMsg(e); return; }
+  dlg.close(); toast("Passwort geändert");
+}
+async function logout() {
+  if (cloud.dirty) await push();
+  if (cloud.dirty) { const st = $("#acc-st"); if (st) { st.className = "err"; st.textContent = "Noch nicht alles online gespeichert. Prüf deine Verbindung und versuch es nochmals."; } return; }
+  api("/auth/v1/logout", { method: "POST" }).catch(() => {});
+  endSession("Abgemeldet. Deine Noten sind online gespeichert.");
+}
+async function deleteAccount() {
+  try { await api("/rest/v1/rpc/konto_loeschen", { method: "POST", body: {} }); }
+  catch (e) { const st = $("#acc-st"); if (st) { st.className = "err"; st.textContent = authMsg(e); } return; }
+  endSession("Dein Konto und alle Noten online sind gelöscht.");
+}
+function confirmDelete() {
+  dlg.innerHTML = `<div class="dbox"><h2 id="dlg-title">Wirklich löschen?</h2><p>Dein Konto <b>${esc(me().email)}</b> und alle Noten darin werden endgültig gelöscht. Sichere sie vorher mit «Daten sichern», falls du sie behalten willst.</p><p class="err" id="acc-st"></p>
+    <div class="foot"><button class="btn quiet" data-act="account">Abbrechen</button><button class="btn danger-fill" data-act="del-account-now">Endgültig löschen</button></div></div>`;
+}
+function viewPrivacy() {
+  const who = OWNER.name ? `${esc(OWNER.name)}${OWNER.mail ? `, <a href="mailto:${esc(OWNER.mail)}">${esc(OWNER.mail)}</a>` : ""}` : "[Name und E-Mail der verantwortlichen Person]";
+  return `<a class="back" href="#/">← Zurück</a><section class="panel prose"><h1>Datenschutzerklärung</h1>
+    <p class="muted">Stand: Dezember 2026</p>
+    <h2>Wer ist verantwortlich?</h2><p>${who}. Notenstand ist ein privates, nicht kommerzielles Projekt.</p>
+    <h2>Ohne Konto</h2><p>Benutzt du Notenstand ohne Konto, bleiben deine Noten nur im Speicher deines Browsers auf deinem Gerät. Sie werden an niemanden übermittelt.</p>
+    <h2>Mit Konto: was gespeichert wird</h2><ul>
+      <li>deine E-Mail-Adresse und dein Passwort (nur als verschlüsselter Hash, niemand kann es lesen)</li>
+      <li>alles, was du in der App einträgst: Fächer, Noten, Tests, Semester, Einstellungen</li>
+      <li>Zeitpunkte von Anmeldung und letzter Änderung</li></ul>
+    <p>Die Daten brauchen wir nur, damit du dich anmelden und deine Noten auf mehreren Geräten sehen kannst. Wir werten sie nicht aus, verkaufen sie nicht und geben sie nicht weiter. Es gibt keine Werbung, kein Tracking und keine Cookies; die App nutzt nur den lokalen Speicher deines Browsers.</p>
+    <h2>Wo die Daten liegen</h2><p>Die Datenbank betreibt <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase Inc.</a> (USA) auf Servern in Frankfurt (Deutschland). Die Website selbst liefert <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub Pages</a> (GitHub Inc., USA) aus; GitHub kann dabei technische Daten wie deine IP-Adresse protokollieren. Für beide Anbieter gelten deren eigene Datenschutzbestimmungen.</p>
+    <h2>Wer deine Noten sehen kann</h2><p>Nur du. Die Datenbank ist so eingestellt, dass jedes Konto ausschliesslich seine eigenen Daten lesen und ändern kann. Technisch hat der Betreiber über die Verwaltung von Supabase Zugriff auf die Datenbank; er schaut sich deine Noten nicht an.</p>
+    <h2>Löschen und deine Rechte</h2><p>Du kannst dein Konto jederzeit selbst löschen (oben rechts auf das Wolkensymbol, dann «Konto löschen»). Dabei werden alle deine Daten in der Datenbank sofort gelöscht. Nach dem Schweizer Datenschutzgesetz kannst du ausserdem Auskunft über deine Daten, ihre Berichtigung oder Löschung verlangen: Schreib dafür an die oben genannte Adresse.</p>
+    <h2>Sicherheit</h2><p>Die Verbindung ist verschlüsselt (HTTPS). Gib trotzdem kein Passwort ein, das du schon anderswo benutzt.</p></section>`;
+}
+
 function applyTheme() {
   state.theme === "auto" ? document.documentElement.removeAttribute("data-theme") : document.documentElement.dataset.theme = state.theme;
   press($("#theme"), $(`[data-theme-set="${state.theme}"]`));
@@ -2057,9 +2338,17 @@ document.addEventListener("pointerdown", () => tip.classList.remove("on"));
 let rz;
 addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { ["#nav", "#mode", "#emode", "#etabs", "#blaw"].forEach(q => movePill($(q))); const r = route(); if (r.name === "subject") drawChart(subject(r.id)); }, 120); });
 addEventListener("hashchange", render);
-addEventListener("storage", e => { if (e.key === KEY && !dlg.open) { state = load(); applyTheme(); render(); } });
+addEventListener("storage", e => {
+  if (e.key === CKEY) { cloud = loadCloud(); cloudUi(); }
+  if (e.key === KEY && !dlg.open) { state = load(); lastJson = JSON.stringify(state); applyTheme(); render(); }
+});
+// Online speichern: nachholen, sobald wieder Netz da ist; beim Zurückkehren Änderungen anderer Geräte holen.
+addEventListener("online", () => { if (me()) cloud.dirty ? push() : pull(); });
+document.addEventListener("visibilitychange", () => { if (!me()) return; if (document.hidden) { if (cloud.dirty) push(); } else if (!dlg.open) cloud.dirty ? push() : pull(); });
 
-applyTheme(); save(); render();
+lastJson = JSON.stringify(state);
+applyTheme(); save(); render(); cloudUi();
+if (cloudOn() && me()) pull({ first: !cloud.base });
 </script>
 </body>
 </html>
