@@ -354,6 +354,8 @@ dialog .foot .danger { margin-right: auto; margin-left: -8px; }
 .mix span { font-size: .875rem; line-height: 1.3; display: block; }
 .checks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 26px; }
 .checks li { display: flex; align-items: center; gap: 8px; }
+#mt-goals { flex-direction: column; margin-bottom: 18px; }
+#mt-goals li { display: block; }
 .checks svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .areas { display: grid; gap: 26px; }
 .area { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 12px 32px; }
@@ -563,6 +565,41 @@ table.chain { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
   dialog { padding: 22px 18px; }
   .mix > div { grid-template-columns: 3.4rem 1fr auto; }
 }
+/* ---------- Vorlagenwahl ---------- */
+.pcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 4px 0 14px; }
+.pcard { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; position: relative; }
+.pcard input { position: absolute; opacity: 0; pointer-events: none; }
+.pcard:has(input:checked) { border-color: var(--accent); background: var(--accent-2); }
+.pcard:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mark-guess { font-size: 11px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--muted, inherit); margin-left: 6px; }
+.ptable { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
+.ptable th { font-weight: 500; font-size: 13px; color: var(--muted, inherit); text-align: left; padding: 4px 6px; }
+.ptable td { padding: 4px 6px; border-top: 1px solid var(--line); }
+.ptable .r { text-align: right; } .ptable .c { text-align: center; }
+.ptable input[type="text"] { box-sizing: border-box; width: 100%; min-width: 0; font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.ptable input.num { width: 4.6rem; text-align: right; }
+.ptable input[aria-invalid="true"] { border-color: var(--bad, #c0392b); }
+.tscroll { overflow-x: auto; margin: 0 -6px; }
+.mtable { min-width: 620px; }
+.mtable input.num { width: 3.6rem; }
+.mtable .curk { background: color-mix(in oklab, var(--accent-2) 55%, transparent); }
+.mtable .curk input { border-color: var(--line-2); }
+@media (max-width: 640px) {
+  .lparts thead { display: none; }
+  .lparts, .lparts tbody { display: block; }
+  .lparts tr { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .lparts td { border: 0; padding: 0; display: flex; align-items: center; gap: 6px; order: 2; }
+  .lparts td:first-child { order: 0; flex: 0 0 calc(100% - 52px); min-width: 0; }
+  .lparts td:last-child { order: 1; }
+  .lparts td[data-l]::before { content: attr(data-l); font-size: 12px; color: var(--muted, inherit); white-space: nowrap; }
+  .lparts input.num { width: 3.6rem; }
+}
+#fab { display: none; }
+@media (max-width: 640px) {
+  .hero .btn.addg { display: none; }
+  #fab:not([hidden]) { display: flex; position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 20; justify-content: center; box-shadow: 0 6px 20px rgb(0 0 0 / .18); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }
 }
@@ -574,10 +611,9 @@ table.chain { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
   <a class="brand" href="#/">Notenstand</a>
   <nav class="pills" id="nav" aria-label="Bereiche">
     <i class="pill"></i>
-    <a href="#/" data-nav="home">Übersicht</a>
-    <a href="#/blatt" data-nav="sheet">Notenblatt</a>
-    <a href="#/semester" data-nav="sems">Semester</a>
-    <a href="#/rechner" data-nav="calc">Rechner</a>
+    <a href="#/" data-nav="home">Noten</a>
+    <a href="#/semester" data-nav="sems" id="nav-sems">Semester</a>
+    <a href="#/abschluss" data-nav="end" id="nav-end" hidden>Abschluss</a>
   </nav>
   <button id="cloud" data-act="account" hidden></button>
   <button class="icon" popovertarget="menu" aria-label="Einstellungen">
@@ -590,6 +626,8 @@ table.chain { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
     <i class="pill"></i>
     <button data-theme-set="auto">Auto</button><button data-theme-set="light">Hell</button><button data-theme-set="dark">Dunkel</button>
   </div>
+  <button class="item" data-act="preset">Vorlage &amp; Abschluss</button>
+  <a class="item" href="#/rechner" data-act="menu-close">Notenrechner</a>
   <button class="item" data-act="schools">Schulen verwalten</button>
   <button class="item" data-act="export">Daten sichern (Datei)</button>
   <button class="item" data-act="import">Sicherung laden</button>
@@ -604,6 +642,7 @@ table.chain { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
   <button class="btn quiet" data-act="export">Daten sichern</button></div>
 
 <main id="app"></main>
+<button id="fab" class="btn" data-act="add-grade" hidden>Note eintragen</button>
 
 <dialog id="dlg" aria-labelledby="dlg-title"></dialog>
 <div id="tip" role="tooltip"></div>
@@ -650,22 +689,28 @@ const Calc = {
         : Math.ceil((target * W - S) / (w * (Calc.MAX - target)) - Calc.EPS),
     };
   },
-  /** Im Zeugnis stehen halbe Noten: Für eine 5.5 reicht ein Schnitt von 5.25. */
-  goalAvg: t => (Number.isInteger(Math.round(t * 2000) / 1000) ? Math.max(Calc.MIN, t - .25) : t),
+  /** Ab welchem Schnitt die gerundete Note das Ziel erreicht: halbe Noten ab Ziel − 0.25, Viertel (ETH) ab Ziel − 0.125. */
+  goalAvg: (t, step = preset().step) => (Number.isInteger(Math.round(t / step * 1000) / 1000) ? Math.max(Calc.MIN, t - step / 2) : t),
   neededRounded: (list, target, w, n) => Calc.needed(list, Calc.goalAvg(target), w, n),
   half: x => (x == null ? null : Math.round((x + Calc.EPS) * 2) / 2),
   tenth: x => (x == null ? null : Math.round(x * 10 + 1e-7) / 10),
+  quarter: x => (x == null ? null : Math.round((x + Calc.EPS) * 4) / 4),
+  /** Rundet auf die Schrittweite der Vorlage: 0.5 (halbe Noten) oder 0.25 (Viertelnoten). */
+  step: (x, step) => (step === .25 ? Calc.quarter(x) : Calc.half(x)),
+  /** Rundung wie im Zeugnis der gewählten Vorlage (ETH Viertel, sonst halbe Noten). */
+  zeugnis: x => Calc.step(x, preset().step),
 };
 
 /* ---------------------------------------------------------------------
-   Endnote Informatiker/in EFZ
-   Quelle: Verordnung des SBFI vom 19.11.2020, SR 412.101.220.10, Art. 18 und 19
-   (Stand 1.1.2026). ABU: SR 412.101.241. Mit BM besteht das QV nur aus IPA und
-   Informatikkompetenzen, die Gesamtnote ist ihr Mittel, also je 50 %
-   (QV-Merkblatt Informatiker/in, BBZ Solothurn-Grenchen).
+   Endnote Informatiker/in EFZ (BiVo 2021)
+   Quelle: Infoveranstaltung QV 2027, Prüfungsorganisation Informatik LU/NW/OW:
+   IPA 40 %, Allgemeinbildung 20 %, Informatikkompetenzen 30 %, erweiterte
+   Grundkompetenzen 10 %. Mit BM fallen ABU und erw. GK weg (Summe 70 %, also
+   IPA : IK = 4 : 3). IPA und IK sind Fallnoten und müssen mindestens 4.0 sein.
    --------------------------------------------------------------------- */
 const Efz = {
-  WEIGHTS: { abu: { ipa: 40, ik: 30, abu: 20, egk: 10 }, bms: { ipa: 50, ik: 50 } },
+  WEIGHTS: { abu: { ipa: 40, ik: 30, abu: 20, egk: 10 }, bms: { ipa: 40, ik: 30 } },
+  FALL: ["ipa", "ik"],
 
   /** Je Semester auf halbe Noten gerundet, dann deren Mittel auf halbe Noten. Eingabe: [{sem, g}] */
   perSemester(list) {
@@ -688,10 +733,119 @@ const Efz = {
     const w = Efz.WEIGHTS[mode];
     return Calc.tenth(Calc.average(Object.keys(w).filter(k => parts[k] != null).map(k => ({ g: parts[k], w: w[k] }))));
   },
+  /** Gesamtnote und Bestehen. pass ist null, solange IPA oder IK fehlt. */
+  result(parts, mode) {
+    const total = Efz.total(parts, mode), fails = Efz.FALL.filter(k => parts[k] != null && parts[k] < 4);
+    const open = Efz.FALL.some(k => parts[k] == null);
+    return { total, fails, pass: fails.length ? false : open ? null : total >= 4 };
+  },
   /** Kleinste IPA-Note (Zehntel, mindestens 4), die das Ziel erreicht. null = auch mit einer 6 nicht. */
   neededIpa(parts, mode, goal) {
     for (let i = 40; i <= 60; i++) if (Efz.total({ ...parts, ipa: i / 10 }, mode) >= goal - Calc.EPS) return i / 10;
     return null;
+  },
+};
+
+/* ---------------------------------------------------------------------
+   Andere Lehre: Jede Bildungsverordnung gewichtet anders, darum trägt man die
+   Teile (Name, Gewicht in Prozent, Fallnote ja/nein) selbst ein.
+   --------------------------------------------------------------------- */
+const Lehre = {
+  /** Gesamtnote auf Zehntel aus den vorhandenen Teilen. pass ist null, solange ein Teil fehlt. */
+  result(parts) {
+    const have = parts.filter(p => p.g != null);
+    const total = Calc.tenth(Calc.average(have.map(p => ({ g: p.g, w: p.w }))));
+    const fails = parts.flatMap((p, i) => (p.fall && p.g != null && p.g < 4 ? [i] : []));
+    return { total, fails, pass: fails.length ? false : !parts.length || have.length < parts.length ? null : total >= 4 };
+  },
+  /** Kleinste gleiche Zehntelnote in allen offenen Teilen für das Ziel (mindestens 4, wenn ein offener Teil eine Fallnote ist). null = auch mit einer 6 nicht. */
+  needed(parts, _index, goal) {
+    const open = parts.map(p => p.g == null);
+    for (let i = parts.some((p, j) => open[j] && p.fall) ? 40 : 10; i <= 60; i++)
+      if (Lehre.result(parts.map((p, j) => (open[j] ? { ...p, g: i / 10 } : p))).total >= goal - Calc.EPS) return i / 10;
+    return null;
+  },
+};
+
+/* ---------------------------------------------------------------------
+   ETH / Hochschule: Noten in Viertelnoten, Schnitt nach Kreditpunkten (KP).
+   --------------------------------------------------------------------- */
+const Eth = {
+  /** Σ(Note·KP) / ΣKP, ungerundet. Eingabe: [{ g, kp }] */
+  avg: list => Calc.average(list.map(x => ({ g: x.g, w: x.kp }))),
+  /** Kleinste Viertelnote im nächsten Fach mit kp, damit der Schnitt das Ziel erreicht. null = auch mit 6 nicht. */
+  needed(list, goal, kp) {
+    for (let i = 4; i <= 24; i++) if (Eth.avg([...list, { g: i / 4, kp }]) >= goal - Calc.EPS) return i / 4;
+    return null;
+  },
+};
+
+/* ---------------------------------------------------------------------
+   Kantonsschule Aargau: Maturitätsverordnung SAR 423.152, Stand 1.8.2018.
+   13 Maturanoten (§ 22). Prüfungsfächer (§ 14): Deutsch, 2. und 3. Sprache,
+   Mathematik, Schwerpunkt- und Ergänzungsfach. Prüfungsnote = Mittel aus
+   schriftlich und mündlich (§ 16). Maturanote = Mittel aus Vorschlagsnote
+   (Zeugnis der letzten Klasse, Geografie: Mittel der letzten zwei) und
+   Prüfung, auf halbe Noten, ein exakter Viertel wird aufgerundet (§ 23).
+   Bestanden (§ 25): doppelte Minuspunkte höchstens so viele wie Pluspunkte,
+   höchstens 4 Noten unter 4. Die Promotion (§ 6) rechnet gleich.
+   --------------------------------------------------------------------- */
+const Matur = {
+  SUBJ: {
+    de: { name: "Deutsch", exam: true }, f2: { name: "Zweite Sprache", exam: true }, f3: { name: "Dritte Sprache", exam: true },
+    ma: { name: "Mathematik", exam: true }, bi: { name: "Biologie", exam: false }, ch: { name: "Chemie", exam: false },
+    ph: { name: "Physik", exam: false }, gs: { name: "Geschichte", exam: false }, gg: { name: "Geografie", exam: false },
+    bg: { name: "Bildnerisches Gestalten / Musik", exam: false }, spf: { name: "Schwerpunktfach", exam: true },
+    ef: { name: "Ergänzungsfach", exam: true }, mta: { name: "Maturaarbeit", exam: false },
+  },
+  /** Halbe Noten; ein exakter Viertel (4.25, 4.75) wird aufgerundet. */
+  round: x => (x == null ? null : Math.floor(x * 2 + .5 + 1e-9) / 2),
+  /** Prüfungsnote: Mittel der vorhandenen Teile, nicht gerundet. */
+  exam: e => Calc.mean([e?.w, e?.o].filter(v => v != null)),
+  /** Vorschlagsnote aus den Klassen (letzte vorhandene, Geografie Mittel der letzten zwei). */
+  proposal(key, classes) {
+    const have = classes.filter(v => v != null);
+    if (!have.length) return null;
+    return key === "gg" && have.length > 1 ? Calc.mean(have.slice(-2)) : have.at(-1);
+  },
+  /** Maturanote. Prüfungsfach ohne Prüfungsnote: null. */
+  note(key, classes, exam) {
+    const v = Matur.proposal(key, classes);
+    if (v == null) return null;
+    if (!Matur.SUBJ[key].exam) return Matur.round(v);
+    const x = Matur.exam(exam);
+    return x == null ? null : Matur.round((v + x) / 2);
+  },
+  /** Plus/Minus-Bilanz über die vorhandenen Noten. pass ist null, solange eine der 13 fehlt. */
+  result(notes) {
+    const have = notes.filter(v => v != null);
+    const minus = have.reduce((a, v) => a + Math.max(0, 4 - v), 0), plus = have.reduce((a, v) => a + Math.max(0, v - 4), 0), low = have.filter(v => v < 4).length;
+    const ok = 2 * minus <= plus + Calc.EPS && low <= 4;
+    return { minus, plus, low, pass: !ok && (low > 4) ? false : have.length < notes.length ? null : ok };
+  },
+  /** Kleinste gleiche Note (halbe Schritte) in allen offenen Prüfungen, mit der es reicht. rows: [{ key, classes, exam }] */
+  needed(rows) {
+    const open = rows.filter(r => Matur.SUBJ[r.key].exam && Matur.exam(r.exam) == null);
+    if (!open.length) return null;
+    for (let i = 2; i <= 12; i++) {
+      const x = i / 2, notes = rows.map(r => Matur.note(r.key, r.classes, open.includes(r) ? { w: x, o: x } : r.exam));
+      const res = Matur.result(notes);
+      if (res.pass === true) return x;
+      if (res.pass === null) return null;
+    }
+    return null;
+  },
+  /** Kleinste Prüfungsnote (halbe Schritte, schriftlich = mündlich) für die Wunsch-Maturanote. null = auch mit 6 nicht. */
+  neededFor(key, classes, goal) {
+    for (let i = 2; i <= 12; i++) { const n = Matur.note(key, classes, { w: i / 2, o: i / 2 }); if (n != null && n >= goal - Calc.EPS) return i / 2; }
+    return null;
+  },
+  /** Promotion: dieselbe Regel über die Zeugnisnoten einer Klasse. null ohne Noten. */
+  promotion(notes) {
+    const have = notes.filter(v => v != null);
+    if (!have.length) return null;
+    const r = Matur.result(have);
+    return r.pass;
   },
 };
 
@@ -779,9 +933,61 @@ const pad = n => String(n).padStart(2, "0");
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const today = () => iso(new Date());
 const emptyCalc = () => ({ mode: "target", subs: [], rows: [{ g: "", w: "1" }, { g: "", w: "1" }, { g: "", w: "1" }], target: "5", w: "1", n: "1" });
-const emptyEfz = () => ({ mode: "bms", goal: "5", guess: 5, ikS: "", uk: "", egk: "", abuE: "", va: "", sp: "", r: "", d: "", p: "" });
+const emptyEfz = () => ({ goal: "5", guess: 5, ikS: "", uk: "", egk: "", abuE: "", va: "", sp: "", r: "", d: "", p: "" });
+const emptyMatur = () => ({ grid: Object.fromEntries(Object.keys(Matur.SUBJ).map(k => [k, [null, null, null, null]])), exam: Object.fromEntries(Object.keys(Matur.SUBJ).filter(k => Matur.SUBJ[k].exam).map(k => [k, { w: null, o: null }])), guess: 4.5, goal: "5" });
 const emptyBm = () => ({ law: "old", goal: "5", guess: 5, exp: {}, exam: {} });
-const blank = () => { const id = uid(); return { theme: "auto", schools: [], semesters: [{ id, name: "Aktuelles Semester", avg: {} }], cur: id, subjects: [], tests: [], calc: emptyCalc(), efz: emptyEfz(), bm: emptyBm(), sheet: emptySheet() }; };
+const blank = () => { const id = uid(); return { theme: "auto", preset: null, seen: { efz43: true }, schools: [], semesters: [{ id, name: "Aktuelles Semester", avg: {} }], cur: id, subjects: [], tests: [], calc: emptyCalc(), efz: emptyEfz(), bm: emptyBm(), sheet: emptySheet(), parts: [], partsGoal: "5", matur: emptyMatur(), eth: { goal: "5", kp: "6" } }; };
+function hasData(st) {
+  return st.subjects.length > 0 || st.sheet.mods.length > 0 || st.sheet.uk.length > 0
+    || Object.values(st.sheet.bm).some(a => a.some(v => v != null)) || st.semesters.some(s => Object.keys(s.avg).length);
+}
+
+/* ---------------------------------------------------------------------
+   Vorlagen: legen Perioden und Startfächer an und bestimmen Rundung und
+   Abschlussrechnung. Wechseln löscht nie etwas, es wird nur ergänzt.
+   --------------------------------------------------------------------- */
+const semNames = n => Array.from({ length: n }, (_, i) => `${i + 1}. Semester`);
+const BM_START = [{ name: "Deutsch", bm: "auto" }, { name: "Französisch", bm: "auto" }, { name: "Englisch", bm: "auto" }, { name: "Mathematik", bm: "auto" }];
+const MATUR_KEYS = [["de", "Deutsch"], ["f2", "Französisch"], ["f3", "Englisch"], ["ma", "Mathematik"], ["bi", "Biologie"], ["ch", "Chemie"], ["ph", "Physik"], ["gs", "Geschichte"], ["gg", "Geografie"], ["bg", "Bildnerisches Gestalten"], ["spf", "Schwerpunktfach"], ["ef", "Ergänzungsfach"], ["mta", "Maturaarbeit"]];
+const PRESETS = {
+  inf: { name: "Informatiker/in EFZ", hint: "Module, üK und QV", hasBm: true, step: .5, periods: () => semNames(8),
+    subjects: bm => (bm ? BM_START : [{ name: "Allgemeinbildung", efz: "abu" }, { name: "Englisch", efz: "egk" }, { name: "Mathematik", efz: "egk" }]) },
+  lehre: { name: "Andere Lehre", hint: "Abschluss mit eigenen Teilen", hasBm: true, hasSems: true, step: .5, periods: p => semNames(p?.sems === 6 ? 6 : 8), subjects: bm => (bm ? BM_START : []) },
+  kanti: { name: "Kantonsschule Aargau", hint: "Gymnasiale Maturität", hasBm: false, step: .5, period: "Klasse", periods: () => [1, 2, 3, 4].map(i => `${i}. Klasse`),
+    subjects: () => MATUR_KEYS.map(([mat, name]) => ({ name, mat })) },
+  eth: { name: "ETH / Hochschule", hint: "Kreditpunkte, Viertelnoten", hasBm: false, step: .25, periods: () => semNames(6), subjects: () => [] },
+  eigen: { name: "Eigene Fächer", hint: "Ohne Vorgaben", hasBm: false, noEnd: true, step: .5, periods: () => ["Aktuelles Semester"], subjects: () => [] },
+};
+const preset = () => PRESETS[state.preset?.id] ?? PRESETS.eigen;
+const periodWord = () => preset().period ?? "Semester";
+
+/** Bereinigte Vorlage: BM nur wo möglich, kein Abschluss bei «Eigene Fächer», Semesterzahl nur bei der Lehre. */
+function presetOf(p) {
+  const def = PRESETS[p.id], out = { id: p.id, bm: def.hasBm && p.bm === true, abschluss: !def.noEnd && p.abschluss === true };
+  if (def.hasSems) out.sems = p.sems === 6 ? 6 : 8;
+  return out;
+}
+/** Legt Startfächer in einer Periode an, ausser es gibt dort schon ein Fach mit gleichem Namen. */
+function addStart(st, list, sem) {
+  for (const s of list) {
+    if (st.subjects.some(x => x.sem === sem && x.name === s.name)) continue;
+    st.subjects.push({ id: uid(), name: s.name, school: null, sem, target: 5, weight: 1, efz: s.efz ?? "", bm: s.bm ?? "", mat: s.mat ?? "", final: null, grades: [] });
+  }
+}
+/** Wendet eine Vorlage an: ergänzt fehlende Perioden und Fächer, löscht nichts. cur = Nummer der aktuellen Periode (ab 1). */
+function applyPreset(st, p, { cur = 1 } = {}) {
+  const def = PRESETS[p.id];
+  st.preset = presetOf(p);
+  const names = def.periods(st.preset);
+  // Ein unberührtes Startsemester wird umbenannt statt danebengestellt.
+  const lone = st.semesters.length === 1 && !hasData(st) && !names.includes(st.semesters[0].name);
+  if (lone) st.semesters[0].name = names[0];
+  for (const name of names) if (!st.semesters.some(s => s.name === name)) st.semesters.push({ id: uid(), name, avg: {} });
+  const target = st.semesters.find(s => s.name === names[Math.min(Math.max(cur, 1), names.length) - 1]);
+  if (target) st.cur = target.id;
+  addStart(st, def.subjects(st.preset.bm), st.cur);
+  return st;
+}
 
 /** Prüft fremde oder alte Daten (auch aus Version 1) und übernimmt nur, was gültig ist. */
 function clean(raw) {
@@ -803,6 +1009,9 @@ function clean(raw) {
   }));
   if (sems.length) { out.semesters = sems; out.cur = sems.some(s => s.id === raw.cur) ? raw.cur : sems.at(-1).id; }
   const semIds = new Set(out.semesters.map(s => s.id));
+  out.parts = arr(raw.parts).slice(0, 20).map(x => ({ id: id(x.id), name: str(x.name) || "Teil", w: numOr(x.w, w => w > 0 && w <= 100, 10), fall: x.fall === true, g: str(x.g) }));
+  out.partsGoal = str(raw.partsGoal, "5");
+  const partIds = new Set(out.parts.map(x => x.id));
   out.subjects = arr(raw.subjects).map(s => ({
     id: id(s.id), name: str(s.name) || "Fach",
     school: schoolIds.has(s.school) ? s.school : null,
@@ -810,6 +1019,8 @@ function clean(raw) {
     target: numOr(s.target, Calc.validGrade, 5), weight: numOr(s.weight, Calc.validWeight, 1),
     efz: Object.hasOwn(AREAS, s.efz) ? s.efz : "",
     bm: s.bm === "" || Object.hasOwn(Bm.SUBJ, s.bm) ? s.bm : "auto",
+    mat: MATUR_KEYS.some(([k]) => k === s.mat) ? s.mat : "",
+    part: partIds.has(s.part) ? s.part : "",
     final: numOr(s.final, Calc.validGrade, null),
     grades: arr(s.grades).filter(g => typeof g.g === "number" && Calc.validGrade(g.g))
       .map(g => ({ id: id(g.id), title: str(g.title), g: g.g, w: numOr(g.w, Calc.validWeight, 1), date: date(g.date) })),
@@ -825,7 +1036,7 @@ function clean(raw) {
   };
   const e = raw.efz;
   if (e && typeof e === "object") for (const k in out.efz)
-    out.efz[k] = k === "mode" ? "bms" : k === "guess" ? numOr(e.guess, Calc.validGrade, 5) : str(e[k], out.efz[k]);
+    out.efz[k] = k === "guess" ? numOr(e.guess, Calc.validGrade, 5) : str(e[k], out.efz[k]);
   const b = raw.bm;
   if (b && typeof b === "object") {
     const own = o => Object.fromEntries(Object.keys(Bm.SUBJ).filter(k => typeof o?.[k] === "string").map(k => [k, str(o[k])]));
@@ -842,6 +1053,24 @@ function clean(raw) {
       bm: Object.fromEntries(Object.keys(SH_BM).map(k => [k, SEM8.map(i => g(Array.isArray(sh.bm?.[k]) ? sh.bm[k][i - 1] : null))])),
       qv: { ph: g(sh.qv?.ph), ch: g(sh.qv?.ch) },
     };
+  }
+  if (raw.eth && typeof raw.eth === "object") out.eth = { goal: str(raw.eth.goal, "5"), kp: str(raw.eth.kp, "6") };
+  const m = raw.matur;
+  if (m && typeof m === "object") {
+    const g = v => numOr(v, Calc.validGrade, null);
+    for (const k in out.matur.grid) if (Array.isArray(m.grid?.[k])) out.matur.grid[k] = [0, 1, 2, 3].map(i => g(m.grid[k][i]));
+    for (const k in out.matur.exam) out.matur.exam[k] = { w: g(m.exam?.[k]?.w), o: g(m.exam?.[k]?.o) };
+    out.matur.guess = numOr(m.guess, Calc.validGrade, 4.5);
+    out.matur.goal = str(m.goal, "5");
+  }
+  // Vorlage. Ältere Stände (ohne Vorlage, aber mit Noten) stammen aus der Informatik-mit-BM-Zeit.
+  const p = raw.preset;
+  if (p && typeof p === "object" && Object.hasOwn(PRESETS, p.id)) {
+    out.preset = presetOf(p);
+    out.seen.efz43 = raw.seen?.efz43 !== false;
+  } else if (!("preset" in raw) && hasData(out)) {   // nur ganz alte Stände; null heisst «bewusst keine Vorlage»
+    out.preset = { id: "inf", bm: true, abschluss: true };
+    out.seen.efz43 = false;
   }
   return out;
 }
@@ -862,7 +1091,7 @@ const school = id => state.schools.find(s => s.id === id);
 const inSem = id => state.subjects.filter(s => s.sem === id);
 const closed = s => s.final != null;                                   // beendet = Zeugnisnote steht fest
 const testAvg = s => Calc.average(s.grades);
-const report = s => s.final ?? Calc.half(testAvg(s));                  // (voraussichtliche) Zeugnisnote, auf halbe Noten gerundet
+const report = s => s.final ?? Calc.step(testAvg(s), preset().step);   // (voraussichtliche) Zeugnisnote, auf halbe (ETH: Viertel-) Noten gerundet
 const value = report;                                                  // Note, mit der das Fach zählt
 const noteNum = (key, v) => num(key, v, Number.isInteger(v * 2) ? 1 : 2);
 const avgOf = subs => Calc.average(subs.filter(s => value(s) != null).map(s => ({ g: value(s), w: s.weight })));
@@ -879,6 +1108,8 @@ function semAvg(sem, key = "") {
   return { v: Calc.mean(Object.entries(sem.avg).filter(([k]) => k).map(([, x]) => x)), manual: false };
 }
 
+/** Rechenweg der EFZ-Note: mit BM nur IPA und IK ("bms"), ohne BM alle vier Teile ("abu"). */
+const efzMode = () => (state.preset?.bm === false ? "abu" : "bms");
 /** Alle Teilnoten der Endnote: direkt eingetragene Werte haben Vorrang vor den Fächern. */
 function efzParts() {
   const e = state.efz, of = a => state.subjects.filter(s => s.efz === a && report(s) != null).map(s => ({ sem: s.sem, g: report(s) }));
@@ -939,7 +1170,7 @@ function sampleState() {
   ];
   const s = n => st.subjects.filter(x => x.sem === st.cur).find(x => x.name.startsWith(n)).id;
   st.tests = [[s("Math"), "Geometrie", 4, 1], [s("Franz"), "Compréhension", 9, 1], [s("M164"), "Schlussprojekt", 16, 2]].map(([subject, title, n, w]) => ({ id: uid(), subject, title, date: day(n), w }));
-  st.efz.mode = "bms"; st.theme = state.theme;
+  st.preset = { id: "inf", bm: true, abschluss: true }; st.theme = state.theme;
   return st;
 }
 
@@ -1041,20 +1272,26 @@ function movePill(box) {
 let shownRoute = null;
 function route() {
   const [a, b] = location.hash.replace(/^#\/?/, "").split("/");
-  if (a === "rechner") return { name: "calc", nav: "calc" };
-  if (a === "blatt") return { name: "sheet", id: b === "bm" ? "bm" : "it", nav: "sheet" };
-  if (a === "endnote") return { name: "sheet", id: b === "bm" ? "bm" : "it", nav: "sheet" }; // alte Lesezeichen
+  if (a === "rechner") return { name: "calc", nav: "" };
+  // Abschluss; "blatt" und "endnote" sind alte Lesezeichen. Ohne eingeschalteten Abschluss geht es zur Übersicht.
+  if ((a === "abschluss" || a === "blatt" || a === "endnote") && state.preset?.abschluss)
+    return { name: "sheet", id: b === "bm" && state.preset.bm ? "bm" : "it", nav: "end" };
   if (a === "datenschutz") return { name: "privacy", nav: "" };
   if (a === "semester") return semester(b) ? { name: "home", id: b, nav: b === state.cur ? "home" : "sems" } : { name: "sems", nav: "sems" };
   if (a === "fach" && subject(b)) return { name: "subject", id: b, nav: subject(b).sem === state.cur ? "home" : "sems" };
   return { name: "home", id: state.cur, nav: "home" };
 }
-const VIEWS = { home: viewHome, sems: viewSems, calc: viewCalc, subject: viewSubject, sheet: viewSheet, privacy: () => viewPrivacy() };
+const VIEWS = { home: viewHome, sems: viewSems, calc: viewCalc, subject: viewSubject, sheet: viewEnd, privacy: () => viewPrivacy() };
 function render() {
   const r = route(), key = r.name + (r.id || ""), fresh = key !== shownRoute;
   shownRoute = key;
   if (fresh) { last.clear(); scrollTo(0, 0); }
   app.innerHTML = `<div class="${fresh ? "enter" : ""}">${VIEWS[r.name](r.id)}</div>`;
+  $("#nav-end").hidden = !state.preset?.abschluss;
+  // Auf dem Handy: «Note eintragen» unten fixiert (ausserhalb von #app, weil dort Animationen transform setzen).
+  const fab = $("#fab"), addg = $(".addg", app);
+  fab.hidden = !addg; if (addg) fab.dataset.sem = addg.dataset.sem;
+  $("#nav-sems").textContent = periodWord() === "Klasse" ? "Klassen" : "Semester";
   $$("#nav a").forEach(a => {
     const on = a.dataset.nav === r.nav;
     a.classList.toggle("on", on); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
@@ -1062,7 +1299,7 @@ function render() {
   movePill($("#nav"));
   if (r.name === "calc") { calcInputs(); calcResult(); movePill($("#mode")); }
   if (r.name === "subject") { drawChart(subject(r.id)); if ($("#need")) nextTest(); }
-  if (r.name === "sheet") sheetUpdate();
+  if (r.name === "sheet") { if ($("#h-it") || $("#h-bm")) sheetUpdate(); if ($("#lp-res")) lehreUpdate(); if ($("#mt-res")) maturUpdate(); if ($("#eth-avg")) ethUpdate(); }
   motion(app);
 }
 
@@ -1090,7 +1327,7 @@ function viewHome(id) {
       ${ruler("empty", { dots: [{ g: 3.8, w: 1 }, { g: 4.6, w: 1 }, { g: 5.4, w: 1 }], avg: 4.6, target: 5 })}
       <h1>Wo stehst du gerade?</h1>
       <p>Lege dein erstes Fach an und trage deine Noten ein. Du siehst dann sofort deinen Schnitt und was du noch brauchst.</p>
-      <div class="row"><button class="btn" data-act="add-subject">Erstes Fach anlegen</button>
+      <div class="row">${state.preset ? "" : `<button class="btn" data-act="preset">Vorlage wählen</button>`}<button class="btn ${state.preset ? "" : "quiet"}" data-act="add-subject">Erstes Fach anlegen</button>
       <button class="btn quiet" data-act="sample">Mit Beispieldaten ansehen</button></div>
     </section>`;
 
@@ -1109,19 +1346,21 @@ function viewHome(id) {
   const groups = [...schools.map(c => ({ c, list: subs.filter(s => s.school === c.id) })), ...(loose.length ? [{ c: null, list: loose }] : [])];
   return `
   ${cur ? "" : `<a class="back" href="#/semester">← Alle Semester</a>`}
+  ${state.seen.efz43 === false && state.preset?.id === "inf" && state.preset.abschluss ? `<section class="panel notice" role="status"><p><b>Neu gerechnet:</b> Die EFZ-Gesamtnote zählt jetzt IPA 40 % und Informatikkompetenzen 30 % (vorher je die Hälfte). Quelle: Prüfungsorganisation Informatik LU/NW/OW.</p>
+    <div class="row"><a class="btn quiet" href="#/abschluss">Abschluss ansehen</a><button class="btn" data-act="seen-efz43">Verstanden</button></div></section>` : ""}
   <section class="hero">
     <div class="big ${t != null && t < 4 ? "low" : ""}">${t == null ? "–" : num("total", t)}</div>
     <div>
       <p class="muted">${esc(sem.name)}${manual ? ", eingetragener Schnitt" : ""}</p>
       <h1>${head}</h1><p class="muted">${text}</p>
       ${nt ? `<a class="next" href="#/fach/${nt.subject}">${mark(subject(nt.subject).school)}Nächster Test: ${esc(subject(nt.subject).name)}, ${inDays(nt.date)}</a>` : ""}
-      <div class="row">${subs.some(s => !closed(s)) ? `<button class="btn" data-act="add-grade" data-sem="${id}">Note eintragen</button>` : ""}
+      <div class="row">${subs.some(s => !closed(s)) ? `<button class="btn addg" data-act="add-grade" data-sem="${id}">Note eintragen</button>` : ""}
       <button class="btn quiet" data-act="add-subject" data-sem="${id}">Fach hinzufügen</button>
       ${cur ? "" : `<button class="btn quiet" data-act="edit-sem" data-id="${id}">Semester bearbeiten</button>`}</div>
     </div>
   </section>
   ${groups.length ? `<section class="panel board" aria-label="Fächer">
-    <div class="legend"><span><i class="l-dot"></i>Einzelne Note</span><span><i class="l-avg"></i>Zeugnisnote (gerundet)</span><span><i class="l-goal"></i>Ziel</span></div>
+    ${subs.reduce((a, s) => a + s.grades.length, 0) < 3 ? `<div class="legend"><span><i class="l-dot"></i>Einzelne Note</span><span><i class="l-avg"></i>Zeugnisnote (gerundet)</span><span><i class="l-goal"></i>Ziel</span></div>` : ""}
     <div class="subj axisrow"><span></span>${axis}<span>Note</span><span>Für dein Ziel</span></div>
     ${groups.map(({ c, list }) => {
       const a = c ? semAvg(sem, c.id) : { v: avgOf(list) };
@@ -1170,8 +1409,14 @@ function viewSubject(id) {
       <button class="btn quiet" data-act="edit-subject" data-id="${id}">Bearbeiten</button></div>
     </div>
   </section>
-  ${end ? `<section class="panel lock"><p><b>Dieses Fach ist beendet.</b> Es stehen keine Tests mehr an und die Noten sind gesperrt.</p></section>`
-  : !s.grades.length ? "" : `<section class="panel">
+  ${end ? `<section class="panel lock"><p><b>Dieses Fach ist beendet.</b> Es stehen keine Tests mehr an und die Noten sind gesperrt.</p></section>` : ""}
+  <section class="panel"><h2>Noten</h2>
+      ${list.length ? `<ul class="grades">${list.map(g => `<li><button ${end ? "disabled" : ""} data-act="edit-grade" data-id="${id}" data-gid="${g.id}" aria-label="${esc(g.title || "Note")} ${short(g.g)} bearbeiten">
+        <b class="${g.g < 4 ? "low" : ""}">${short(g.g)}</b><span class="t">${esc(g.title || "Ohne Titel")}<br><span class="muted small">${fmtDate(g.date)}</span></span>
+        <span class="muted small">Gewicht ${short(g.w)}</span></button></li>`).join("")}</ul>`
+      : `<p class="muted">${end ? "Für dieses Fach ist nur die Zeugnisnote erfasst." : "Noch keine Noten. Ab der ersten Note rechnet die App aus, was du im nächsten Test brauchst."}</p>`}
+  </section>
+  ${end || !s.grades.length ? "" : `<section class="panel">
     <h2>Nächster Test${t ? `<span class="muted" style="font-weight:400">: ${esc(t.title || "Test")}, ${inDays(t.date)}</span>` : ""}</h2>
     <div class="two" style="margin-top:0">
       <div>
@@ -1193,14 +1438,10 @@ function viewSubject(id) {
     <section class="panel"><h2>Verlauf</h2><div id="chart"></div></section>
     <section class="panel">${(() => {
       const tl = end ? [] : state.tests.filter(x => x.subject === id).sort((a, b) => a.date.localeCompare(b.date));
-      return tl.length ? `<h2>Geplante Tests</h2><ul class="grades" style="margin-bottom:22px">${tl.map(x => `<li><button data-act="edit-test" data-id="${x.id}" aria-label="${esc(x.title || "Test")} bearbeiten">
+      return `<h2>Geplante Tests</h2>${tl.length ? `<ul class="grades">${tl.map(x => `<li><button data-act="edit-test" data-id="${x.id}" aria-label="${esc(x.title || "Test")} bearbeiten">
         <b class="muted">${dateOf(x.date).toLocaleDateString("de-CH", { day: "numeric", month: "numeric" })}</b><span class="t">${esc(x.title || "Test")}<br><span class="muted small">${inDays(x.date)}</span></span>
-        <span class="muted small">Gewicht ${short(x.w)}</span></button></li>`).join("")}</ul>` : "";
-    })()}<h2>Noten</h2>
-      ${list.length ? `<ul class="grades">${list.map(g => `<li><button ${end ? "disabled" : ""} data-act="edit-grade" data-id="${id}" data-gid="${g.id}" aria-label="${esc(g.title || "Note")} ${short(g.g)} bearbeiten">
-        <b class="${g.g < 4 ? "low" : ""}">${short(g.g)}</b><span class="t">${esc(g.title || "Ohne Titel")}<br><span class="muted small">${fmtDate(g.date)}</span></span>
-        <span class="muted small">Gewicht ${short(g.w)}</span></button></li>`).join("")}</ul>`
-      : `<p class="muted">${end ? "Für dieses Fach ist nur die Zeugnisnote erfasst." : "Noch keine Noten. Ab der ersten Note rechnet die App aus, was du im nächsten Test brauchst."}</p>`}
+        <span class="muted small">Gewicht ${short(x.w)}</span></button></li>`).join("")}</ul>` : `<p class="muted">${end ? "Das Fach ist beendet." : "Keine Tests geplant."}</p>`}`;
+    })()}
     </section>
   </div>`;
 }
@@ -1212,7 +1453,7 @@ function verdict(list, target, w, n, key, exact = false) {
   let big, cls = "", text;
   if (r.state === "impossible") {
     big = "> 6"; cls = "low";
-    text = `<b>Ziel ${z} ist ${many ? `mit ${n} Tests` : "mit einem Test"} nicht erreichbar.</b> Mit ${many ? "lauter Sechsen" : "einer 6"} kommst du auf einen Schnitt von ${f2(Math.floor((r.best + Calc.EPS) * 100) / 100)}${exact ? "" : `, das gibt eine ${short(Calc.half(r.best))}`}.`
+    text = `<b>Ziel ${z} ist ${many ? `mit ${n} Tests` : "mit einem Test"} nicht erreichbar.</b> Mit ${many ? "lauter Sechsen" : "einer 6"} kommst du auf einen Schnitt von ${f2(Math.floor((r.best + Calc.EPS) * 100) / 100)}${exact ? "" : `, das gibt eine ${short(Calc.zeugnis(r.best))}`}.`
       + (Number.isFinite(r.tests) ? ` Es bräuchte ${r.tests} Tests mit einer 6.` : " Auch mehr Tests ändern daran nichts.");
   } else if (r.state === "secure") {
     big = "1"; cls = "good";
@@ -1243,7 +1484,7 @@ function slideTo() {
   $("#wi-avg").style.left = pos(a) + "%"; $("#wi-fill").style.width = pos(a) + "%";
   $("#wi-ruler").classList.toggle("c-low", a < 4);
   const diff = Math.abs(d) < .005 ? "" : ` (${d > 0 ? "+" : "−"}${f2(Math.abs(d))})`;
-  $("#wi-t").innerHTML = `Neuer Schnitt: <output>${f2(a)}</output>${diff}, das gibt eine <output>${short(Calc.half(a))}</output>. ${Calc.half(a) >= s.target - Calc.EPS ? `<span class="good">Ziel erreicht.</span>` : `<span class="muted">Noch unter dem Ziel ${short(s.target)}.</span>`}`;
+  $("#wi-t").innerHTML = `Neuer Schnitt: <output>${f2(a)}</output>${diff}, das gibt eine <output>${short(Calc.zeugnis(a))}</output>. ${Calc.zeugnis(a) >= s.target - Calc.EPS ? `<span class="good">Ziel erreicht.</span>` : `<span class="muted">Noch unter dem Ziel ${short(s.target)}.</span>`}`;
 }
 
 function drawChart(s) {
@@ -1356,7 +1597,7 @@ function calcResult() {
   if (msg) box.innerHTML = `<h2>${title}</h2><p class="err">${msg}</p>`;
   else if (avg == null) box.innerHTML = `<h2>${title}</h2>${warn}<p class="muted">Füge ein Fach ein oder trage mindestens eine Note ein.</p>`;
   else if (c.mode === "avg") box.innerHTML = `<h2>${title}</h2>${warn}
-    <div class="verdict"><div class="n ${(exact ? avg : Calc.half(avg)) < 4 ? "low" : ""}">${num("c.avg", avg)}</div><p>${exact ? `<b>Schnitt über deine Fächer.</b> Er wird nicht auf halbe Noten gerundet.` : `<b>Das gibt eine ${short(Calc.half(avg))}.</b> Gerundet auf halbe Noten, ${Calc.half(avg) < 4 ? "ungenügend" : "genügend"}.`}</p></div>${axis}${ruler("c", { dots: list, avg })}
+    <div class="verdict"><div class="n ${(exact ? avg : Calc.zeugnis(avg)) < 4 ? "low" : ""}">${num("c.avg", avg)}</div><p>${exact ? `<b>Schnitt über deine Fächer.</b> Er wird nicht gerundet.` : `<b>Das gibt eine ${short(Calc.zeugnis(avg))}.</b> Gerundet auf ${preset().step === .25 ? "Viertelnoten" : "halbe Noten"}, ${Calc.zeugnis(avg) < 4 ? "ungenügend" : "genügend"}.`}</p></div>${axis}${ruler("c", { dots: list, avg })}
     <p class="hint">Berechnet aus ${plural(list.length, "Note", "Noten")}</p>`;
   else {
     const goals = [...new Set([4, 4.5, 5, 5.5, 6, t])].sort((a, b) => a - b);
@@ -1386,7 +1627,7 @@ const semHead = (first, extra = "") => `<thead><tr><th class="nm">${first}</th>$
 
 function viewSheet(tab) {
   const sh = state.sheet, bm = tab === "bm", e = state.efz;
-  const card = (k, title) => `<a class="panel shcard${(k === "bm") === bm ? " on" : ""}" href="${k === "bm" ? "#/blatt/bm" : "#/blatt"}" ${(k === "bm") === bm ? `aria-current="page"` : ""}>
+  const card = (k, title) => `<a class="panel shcard${(k === "bm") === bm ? " on" : ""}" href="${k === "bm" ? "#/abschluss/bm" : "#/abschluss"}" ${(k === "bm") === bm ? `aria-current="page"` : ""}>
     <span class="muted small">${title}</span><div id="h-${k}"></div></a>`;
   let body;
   if (!bm) {
@@ -1394,7 +1635,7 @@ function viewSheet(tab) {
     const rows = mods.map(({ m, live, fut }) => `<tr><td class="nm"><button class="rn" data-act="edit-mod" data-kind="mod" data-id="${m.id}" data-tip="Name oder Semester ändern">${esc(m.name)}</button></td>
       ${SEM8.map(i => `<td class="${colCls(i)}">${i === m.sem ? cell(`mod|${m.id}`, m.g, { live, fut, label: `${m.name}, Semester ${i}`, col: i }) : ""}</td>`).join("")}</tr>`).join("");
     const uks = sheetIt().uks.map(({ u, live }) => `<tr><td class="nm"><button class="rn" data-act="edit-mod" data-kind="uk" data-id="${u.id}" data-tip="Name ändern">${esc(u.name)}</button></td><td>${cell(`uk|${u.id}`, u.g, { live, label: u.name, col: "uk" })}</td></tr>`).join("");
-    const w = Efz.WEIGHTS[e.mode], sum = Object.values(w).reduce((a, b) => a + b), pct = k => `${Math.round(w[k] / sum * 100)} %`;
+    const w = Efz.WEIGHTS[efzMode()], sum = Object.values(w).reduce((a, b) => a + b), pct = k => `${Math.round(w[k] / sum * 100)} %`;
     const line = (label, ex, val, share, cls = "") => `<tr class="${cls}"><td>${label}</td><td class="r muted">${ex}</td><td class="r">${val}</td><td class="r muted small">${share}</td></tr>`;
     body = `
     <section class="panel shpanel"><div class="titlebar"><h2>Informatikmodule</h2><button class="btn quiet" data-act="add-mod" data-kind="mod">Modul hinzufügen</button></div>
@@ -1410,6 +1651,13 @@ function viewSheet(tab) {
           ${line("Module", out("c.ma"), out("c.mr"), "80 % der IK")}
           ${line("Überbetriebliche Kurse", out("c.ua"), out("c.ur"), "20 % der IK")}
           ${line("Informatik­kompetenzen", out("c.ia"), out("c.ir"), pct("ik"), "strong")}
+          ${efzMode() === "abu" ? (() => {
+            const guess = `<span class="mark-guess" data-tip="Regel nicht amtlich bestätigt. Prüfe sie mit deiner Berufsfachschule.">Annahme</span>`;
+            const inp = (k, t, full) => `<label class="f" title="${full}"><span>${t}</span><input aria-label="${full}" type="text" inputmode="decimal" data-ef="${k}" value="${esc(e[k])}" placeholder="${k === "abuE" || k === "egk" ? "aus Fächern" : ""}" autocomplete="off"></label>`;
+            return `<tr><td>Allgemeinbildung${guess}</td><td class="r muted small">je ⅓</td><td class="r">${out("c.abu")}</td><td class="r muted small">${pct("abu")}</td></tr>
+              <tr class="sub"><td colspan="4"><div class="ipaf">${inp("abuE", "Erfahrungsnote", "ABU Erfahrungsnote")}${inp("va", "Vertiefungsarbeit", "ABU Vertiefungsarbeit")}${inp("sp", "Schlussprüfung", "ABU Schlussprüfung")}</div></td></tr>
+              <tr><td>Erweiterte Grund­kompetenzen${guess}</td><td class="r muted small"><div class="ipaf" style="grid-template-columns:5rem">${inp("egk", "Note", "Erfahrungsnote erweiterte Grundkompetenzen")}</div></td><td class="r">${out("c.egk")}</td><td class="r muted small">${pct("egk")}</td></tr>`;
+          })() : ""}
           <tr><td>IPA</td><td class="r muted small" id="sh-ipat"></td><td class="r">${cell("ipa", null, { label: "IPA-Note (Prognose)", col: "ipa" }).replace('class="cell', 'id="sh-ipa" class="cell')}</td><td class="r muted small">${pct("ipa")}</td></tr>
           ${line("Gesamtnote EFZ", out("c.ta"), out("c.tr"), "", "total")}
         </tbody></table>
@@ -1441,11 +1689,11 @@ function viewSheet(tab) {
     </section>`;
   }
   return `
-  <div class="titlebar"><h1>Notenblatt</h1>
+  <div class="titlebar"><h1>Abschluss</h1>
     <div class="row"><label class="inl"><span class="muted small">Aktuelles Semester</span><select id="sh-cur">${[...SEM8.map(i => [i, `${i}. Semester`]), [9, "Lehre abgeschlossen"]].map(([v, t]) => `<option value="${v}" ${v === sh.cur ? "selected" : ""}>${t}</option>`).join("")}</select></label>
       <button class="btn quiet" data-act="xlsx">Aus Excel übernehmen</button></div></div>
-  <div class="shcards">${card("it", "Informatiker EFZ")}${card("bm", "Berufsmatura Technik")}</div>
-  <section class="panel shneed" aria-label="Was brauche ich?">${[["efz", "IPA"], ["bm", "Abschlussprüfungen"]].map(([k, t]) => `<div>
+  <div class="shcards">${card("it", state.preset?.id === "lehre" ? "Lehrabschluss (EFZ)" : "Informatiker EFZ")}${state.preset?.bm ? card("bm", "Berufsmatura Technik") : ""}</div>
+  <section class="panel shneed" aria-label="Was brauche ich?">${[...(state.preset?.id === "lehre" ? [] : [["efz", "IPA"]]), ...(state.preset?.bm ? [["bm", "Abschlussprüfungen"]] : [])].map(([k, t]) => `<div>
     <div class="nhead"><h2>Was brauche ich? <span class="muted">${t}</span></h2>
       <label class="inl"><span class="muted small">Wunschnote</span><input type="text" inputmode="decimal" class="goal" data-goal="${k}" value="${esc(state[k].goal)}" aria-label="Wunschnote ${k === "efz" ? "EFZ" : "Berufsmatura"}" autocomplete="off"></label></div>
     <p id="n-${k}"></p></div>`).join("")}</section>
@@ -1453,13 +1701,189 @@ function viewSheet(tab) {
   ${body}`;
 }
 
+/* ---- Abschluss: Seite je Vorlage ---- */
+function viewEnd(tab) {
+  if (state.preset?.id === "eth") return viewEth();
+  if (state.preset?.id === "kanti") return viewMatur();
+  if (state.preset?.id === "lehre" && tab !== "bm") return viewLehre();
+  return viewSheet(tab);
+}
+/* ETH: alle Fächer mit Note, Kreditpunkte = Gewicht des Fachs. */
+const ethList = () => state.subjects.filter(s => report(s) != null).map(s => ({ s, g: report(s), kp: s.weight }));
+function viewEth() {
+  const list = ethList(), order = new Map(state.semesters.map((m, i) => [m.id, i]));
+  list.sort((a, b) => order.get(a.s.sem) - order.get(b.s.sem) || a.s.name.localeCompare(b.s.name, "de"));
+  return `
+  <div class="titlebar"><h1>Abschluss</h1></div>
+  <section class="panel shneed" aria-label="Schnitt und was brauche ich?"><div>
+    <h2>Schnitt nach Kreditpunkten</h2><p id="eth-avg"></p></div><div>
+    <div class="nhead"><h2>Was brauche ich?</h2></div>
+    <div class="row">
+      <label class="inl"><span class="muted small">Wunsch-Schnitt</span><input class="num" type="text" inputmode="decimal" id="eth-goal" value="${esc(state.eth.goal)}" aria-label="Wunsch-Schnitt" autocomplete="off"></label>
+      <label class="inl"><span class="muted small">KP des nächsten Fachs</span><input class="num" type="text" inputmode="decimal" id="eth-kp" value="${esc(state.eth.kp)}" aria-label="Kreditpunkte des nächsten Fachs" autocomplete="off"></label></div>
+    <p id="eth-need"></p></div>
+  </section>
+  <section class="panel">
+    <h2>Fächer mit Note</h2>
+    ${list.length ? `<table class="ptable"><thead><tr><th>Fach</th><th>Semester</th><th class="r">KP</th><th class="r">Note</th></tr></thead><tbody>
+      ${list.map(x => `<tr><td><a href="#/fach/${x.s.id}">${esc(x.s.name)}</a></td><td class="muted">${esc(semester(x.s.sem)?.name ?? "")}</td><td class="r num">${short(x.kp)}</td><td class="r num ${x.g < 4 ? "low" : ""}">${short(x.g)}</td></tr>`).join("")}
+    </tbody></table>` : `<p class="muted">Noch keine Fächer mit Note. Trag bei jedem Fach die Kreditpunkte ein (unter «Weitere Angaben»).</p>`}
+  </section>`;
+}
+function ethUpdate() {
+  const list = ethList(), avg = Eth.avg(list), kpSum = list.reduce((a, x) => a + x.kp, 0), big = v => `<b class="num nb">${v}</b>`;
+  const goal = Calc.grade(state.eth.goal), kp = Calc.parse(state.eth.kp), kpOk = kp != null && Calc.validWeight(kp);
+  $("#eth-goal").setAttribute("aria-invalid", goal == null); $("#eth-kp").setAttribute("aria-invalid", !kpOk);
+  $("#eth-avg").innerHTML = avg == null ? `<span class="muted">Noch keine Noten.</span>` : `${big(f2(avg))} <span class="muted">aus ${plural(list.length, "Fach", "Fächern")}, ${short(kpSum)} KP</span>`;
+  const n = goal != null && kpOk ? Eth.needed(list, goal, kp) : null;
+  $("#eth-need").innerHTML = goal == null ? `<span class="err">Der Wunsch-Schnitt muss zwischen 1 und 6 liegen.</span>`
+    : !kpOk ? `<span class="err">Die Kreditpunkte müssen eine Zahl über 0 sein.</span>`
+    : n === 1 ? `Selbst mit einer 1 im nächsten Fach bleibst du bei ${short(goal)} oder darüber.`
+    : n == null ? `Auch mit einer 6 im nächsten Fach erreichst du ${short(goal)} nicht.` : `Im nächsten Fach mit ${short(kp)} KP brauchst du mindestens ${big(short(n))}.`;
+}
+
+/* Kanti: Index der aktuellen Klasse (0 bis 3) aus dem Namen der aktuellen Periode. */
+const klasseIdx = () => Math.max(0, PRESETS.kanti.periods().indexOf(semester(state.cur)?.name));
+/** Zelle im Matur-Raster. Leer in der aktuellen Klasse: Zeugnisnote von heute aus den Fächern. */
+function maturCell(k, i) {
+  const v = state.matur.grid[k][i];
+  if (v != null || i !== klasseIdx()) return { v, live: false };
+  const vals = inSem(state.cur).filter(s => s.mat === k).map(report).filter(x => x != null);
+  return { v: vals.length ? Matur.round(Calc.mean(vals)) : null, live: vals.length > 0 };
+}
+/** Alle 13 Zeilen mit Maturanote; fehlende Prüfungen mit der Annahme. */
+function maturRows() {
+  return Object.keys(Matur.SUBJ).map(key => {
+    const classes = [0, 1, 2, 3].map(i => maturCell(key, i).v), exam = state.matur.exam[key];
+    const guessed = Matur.SUBJ[key].exam && Matur.exam(exam) == null && Matur.proposal(key, classes) != null;
+    const note = Matur.note(key, classes, guessed ? { w: state.matur.guess, o: state.matur.guess } : exam);
+    return { key, classes, exam, note, guessed };
+  });
+}
+function viewMatur() {
+  const per = PRESETS.kanti.periods(), cur = klasseIdx();
+  const inp = (attr, v, label) => `<input class="num" type="text" inputmode="decimal" ${attr} value="${v == null ? "" : short(v)}" aria-label="${label}" autocomplete="off">`;
+  const rows = Object.entries(Matur.SUBJ).map(([k, s]) => `<tr>
+      <td>${esc(s.name)}</td>
+      ${[0, 1, 2, 3].map(i => `<td class="r${i === cur ? " curk" : ""}">${inp(`data-mg="${k}|${i}"`, state.matur.grid[k][i], `${s.name}, ${per[i]}`)}</td>`).join("")}
+      <td class="r">${s.exam ? inp(`data-me="${k}|w"`, state.matur.exam[k].w, `${s.name}, Prüfung schriftlich`) : ""}</td>
+      <td class="r">${s.exam ? inp(`data-me="${k}|o"`, state.matur.exam[k].o, `${s.name}, Prüfung mündlich`) : ""}</td>
+      <td class="r"><b id="mt-${k}"></b></td></tr>`).join("");
+  return `
+  <div class="titlebar"><h1>Abschluss</h1></div>
+  <section class="panel">
+    <h2>Maturanoten</h2>
+    <p class="muted">Trag die Zeugnisnoten jeder Klasse ein. In der aktuellen Klasse (${esc(per[cur])}) übernimmt ein leeres Feld den Stand aus deinen Fächern. Prüfungsnoten sind freiwillig: fehlt eine, rechnet die Seite mit der Annahme unten.</p>
+    <div class="tscroll"><table class="ptable mtable"><thead><tr><th>Fach</th>${per.map((n, i) => `<th class="r${i === cur ? " curk" : ""}">${esc(n.replace(" Klasse", ""))}</th>`).join("")}<th class="r">Prüfung schr.</th><th class="r">mündl.</th><th class="r">Maturanote</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <label class="inl"><span class="muted small">Annahme für offene Prüfungen</span><input class="num" type="text" inputmode="decimal" id="mt-guess" value="${short(state.matur.guess)}" aria-label="Angenommene Prüfungsnote" autocomplete="off"></label>
+  </section>
+  <section class="panel shneed" aria-label="Bestehen"><div>
+    <h2>Bestehen</h2><p id="mt-res"></p><ul class="checks" id="mt-checks"></ul></div><div>
+    <h2>Was brauche ich?</h2><p id="mt-need"></p>
+    <div class="nhead"><h2>Wunsch-Maturanote</h2>
+      <label class="inl"><span class="muted small">Wunschnote</span><input type="text" inputmode="decimal" class="goal" id="mt-goal" value="${esc(state.matur.goal)}" aria-label="Wunsch-Maturanote in jedem Prüfungsfach" autocomplete="off"></label></div>
+    <ul class="checks" id="mt-goals"></ul>
+    <h2>Promotion ${esc(per[cur])}</h2><p id="mt-promo"></p></div>
+  </section>
+  <p class="hint">Regeln nach Maturitätsverordnung SAR 423.152, Stand 1.8.2018. Mit «Gymnasium 27+» ändern sie sich, erste Maturität danach 2030/31.</p>`;
+}
+function maturUpdate() {
+  const rows = maturRows(), cur = klasseIdx(), big = v => `<b class="num nb">${v}</b>`;
+  for (const r of rows) {
+    const el = $("#mt-" + r.key);
+    el.innerHTML = r.note == null ? `<span class="muted">–</span>` : `<span class="${r.note < 4 ? "low" : r.guessed ? "muted" : ""}" ${r.guessed ? `data-tip="Mit der Annahme ${short(state.matur.guess)} in der Prüfung"` : ""}>${short(r.note)}</span>`;
+    const c = maturCell(r.key, cur), i = $(`[data-mg="${r.key}|${cur}"]`);
+    if (i && document.activeElement !== i) i.placeholder = c.live ? short(c.v) : "";
+  }
+  const notes = rows.map(r => r.note), res = Matur.result(notes), missing = notes.filter(v => v == null).length, guessed = rows.filter(r => r.guessed).length;
+  $("#mt-res").innerHTML = res.pass === true ? `<span class="good">Bestanden</span>${guessed ? `, mit ${plural(guessed, "angenommenen Prüfung", "angenommenen Prüfungen")}` : ""}.`
+    : res.pass === false ? `<span class="err">Nicht bestanden.</span>`
+    : `<span class="muted">Offen: ${plural(missing, "Maturanote fehlt", "Maturanoten fehlen")} noch.</span>`;
+  const icon = ok => (ok == null ? ICON.open : ok ? ICON.ok : ICON.x), li = (ok, t) => `<li class="${ok == null ? "muted" : ok ? "good" : "low"}">${icon(ok)}${t}</li>`;
+  const any = notes.some(v => v != null);
+  $("#mt-checks").innerHTML = li(any ? res.low <= 4 : null, `Höchstens 4 Noten unter 4${any ? ` (${res.low})` : ""}`)
+    + li(any ? 2 * res.minus <= res.plus + Calc.EPS : null, `Minuspunkte doppelt gezählt höchstens so viele wie Pluspunkte${any ? ` (${short(2 * res.minus)} zu ${short(res.plus)})` : ""}`);
+  const real = rows.map(r => ({ ...r, exam: r.exam ?? {} }));
+  const openExams = rows.filter(r => Matur.SUBJ[r.key].exam && Matur.exam(r.exam) == null).length;
+  const n = Matur.needed(real);
+  $("#mt-need").innerHTML = !openExams ? (res.pass === null ? `<span class="muted">Es fehlen noch Klassennoten.</span>` : `Alle Prüfungen sind eingetragen.`)
+    : rows.some(r => Matur.proposal(r.key, r.classes) == null) ? `<span class="muted">Sobald alle Fächer eine Klassennote haben, steht hier, welche Prüfungsnote du brauchst.</span>`
+    : n == null ? `Auch mit einer 6 in allen offenen Prüfungen reicht es nicht.` : `Zum Bestehen brauchst du in ${openExams === 1 ? "der offenen Prüfung" : `allen ${openExams} offenen Prüfungen`} mindestens ${big(short(n))}.`;
+  const mg = Calc.grade(state.matur.goal);
+  $("#mt-goal").setAttribute("aria-invalid", mg == null);
+  $("#mt-goals").innerHTML = mg == null ? `<li class="err">Die Wunschnote muss zwischen 1 und 6 liegen.</li>`
+    : rows.filter(r => Matur.SUBJ[r.key].exam).map(r => {
+      const name = esc(Matur.SUBJ[r.key].name);
+      if (Matur.proposal(r.key, r.classes) == null) return `<li class="muted">${name}: noch keine Klassennote</li>`;
+      if (Matur.exam(r.exam) != null) return `<li>${name}: Maturanote ${short(r.note)}${r.note >= mg - Calc.EPS ? ", Ziel erreicht" : ""}</li>`;
+      const x = Matur.neededFor(r.key, r.classes, mg);
+      return `<li>${name}: ${x == null ? `${short(mg)} nicht mehr erreichbar` : `Prüfung mindestens <b class="num">${short(x)}</b>`}</li>`;
+    }).join("");
+  const now = Object.keys(Matur.SUBJ).filter(k => k !== "mta").map(k => maturCell(k, cur).v), promo = Matur.promotion(now), pr = Matur.result(now.filter(v => v != null));
+  $("#mt-promo").innerHTML = promo == null ? `<span class="muted">Noch keine Noten in dieser Klasse.</span>`
+    : `${promo ? `<span class="good">Promoviert</span>` : `<span class="err">Nicht promoviert</span>`} nach heutigem Stand: ${pr.low} unter 4, Minus doppelt ${short(2 * pr.minus)}, Plus ${short(pr.plus)}.`;
+  motion(app);
+}
+
+/** Note eines Teils: direkt eingetragen, sonst Mittel der zugeordneten Fächer (Zeugnisnoten). */
+function partGrade(p) {
+  const g = Calc.grade(p.g);
+  if (g != null) return { g, from: "own" };
+  const vals = state.subjects.filter(s => s.part === p.id).map(report).filter(v => v != null);
+  return { g: vals.length ? Calc.tenth(Calc.mean(vals)) : null, from: vals.length ? "subjects" : "" };
+}
+const lehreNow = () => Lehre.result(state.parts.map(p => ({ g: partGrade(p).g, w: p.w, fall: p.fall })));
+function viewLehre() {
+  const bm = state.preset.bm;
+  const rows = state.parts.map(p => `<tr>
+      <td><input aria-label="Name des Teils" type="text" maxlength="60" data-part="${p.id}" data-k="name" value="${esc(p.name)}" autocomplete="off"></td>
+      <td class="r" data-l="Gewicht %"><input aria-label="Gewicht von ${esc(p.name)} in Prozent" class="num" type="text" inputmode="decimal" data-part="${p.id}" data-k="w" value="${esc(short(p.w))}" autocomplete="off"></td>
+      <td class="c" data-l="Fallnote"><input aria-label="${esc(p.name)} ist eine Fallnote" type="checkbox" data-part="${p.id}" data-k="fall" ${p.fall ? "checked" : ""}></td>
+      <td class="r" data-l="Note"><input aria-label="Note ${esc(p.name)}" class="num" type="text" inputmode="decimal" data-part="${p.id}" data-k="g" value="${esc(p.g)}" placeholder="" autocomplete="off"></td>
+      <td class="r"><button class="icon" data-act="del-part" data-id="${p.id}" aria-label="${esc(p.name)} entfernen">×</button></td></tr>`).join("");
+  return `
+  <div class="titlebar"><h1>Abschluss</h1></div>
+  ${bm ? `<div class="shcards"><a class="panel shcard on" href="#/abschluss" aria-current="page"><span class="muted small">Lehrabschluss (EFZ)</span><div id="h-it"></div></a>
+    <a class="panel shcard" href="#/abschluss/bm"><span class="muted small">Berufsmatura Technik</span><div id="h-bm"></div></a></div>` : ""}
+  <section class="panel">
+    <h2>Teile deiner Abschlussnote</h2>
+    <p class="muted">Wie die Note zusammengesetzt ist, steht in der Bildungsverordnung deines Berufs (meist unter «Qualifikationsverfahren»). Eine Fallnote muss mindestens 4 sein. Lässt du die Note leer, zählt der Schnitt der Fächer, die du diesem Teil zuordnest.</p>
+    ${state.parts.length ? `<table class="ptable lparts"><thead><tr><th>Teil</th><th class="r">Gewicht %</th><th class="c">Fallnote</th><th class="r">Note</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="muted">Noch keine Teile. Typisch sind z. B. «Praktische Arbeit», «Berufskenntnisse», «Allgemeinbildung» und «Erfahrungsnote».</p>`}
+    <div class="row"><button class="btn quiet" data-act="add-part">Teil hinzufügen</button></div>
+    <p id="lp-sum" class="hint"></p>
+  </section>
+  <section class="panel shneed" aria-label="Gesamtnote und was brauche ich?"><div>
+    <h2>Gesamtnote</h2><p id="lp-res"></p></div><div>
+    <div class="nhead"><h2>Was brauche ich?</h2>
+      <label class="inl"><span class="muted small">Wunschnote</span><input type="text" inputmode="decimal" class="goal" id="lp-goal" value="${esc(state.partsGoal)}" aria-label="Wunschnote Lehrabschluss"></label></div>
+    <p id="lp-need"></p></div>
+  </section>`;
+}
+function lehreUpdate() {
+  const parts = state.parts.map(p => ({ ...p, ...partGrade(p) }));
+  state.parts.forEach((p, i) => { const el = $(`[data-part="${p.id}"][data-k="g"]`); if (el && document.activeElement !== el) el.placeholder = parts[i].from === "subjects" ? `${parts[i].g.toFixed(1)} aus Fächern` : ""; });
+  const sum = state.parts.reduce((a, p) => a + p.w, 0), res = lehreNow(), goal = Calc.grade(state.partsGoal), big = v => `<b class="num nb">${v}</b>`;
+  $("#lp-sum").textContent = state.parts.length && Math.abs(sum - 100) > Calc.EPS ? `Die Gewichte ergeben zusammen ${short(sum)} %, nicht 100 %. Gerechnet wird trotzdem, im Verhältnis der Gewichte.` : "";
+  $("#lp-goal").setAttribute("aria-invalid", goal == null);
+  const names = res.fails.map(i => state.parts[i].name).join(" und ");
+  $("#lp-res").innerHTML = res.total == null ? `<span class="muted">Trag Teile und Noten ein.</span>`
+    : `${big(res.total.toFixed(1))} ${res.pass === true ? `<span class="good">bestanden</span>` : res.pass === false ? `<span class="err">${names ? `${esc(names)} unter 4: nicht bestanden` : "unter 4: nicht bestanden"}</span>` : `<span class="muted">vorläufig, ${plural(parts.filter(p => p.g == null).length, "Teil fehlt", "Teile fehlen")}</span>`}`;
+  const open = parts.findIndex(p => p.g == null);
+  $("#lp-need").innerHTML = !state.parts.length ? `<span class="muted">Leg zuerst die Teile an.</span>`
+    : goal == null ? `<span class="err">Die Wunschnote muss zwischen 1 und 6 liegen.</span>`
+    : open < 0 ? `Alle Teile haben eine Note. ${res.total >= goal - Calc.EPS ? `<span class="good">Ziel erreicht</span>.` : `Unter dem Ziel ${short(goal)}.`}`
+    : (() => { const n = Lehre.needed(parts.map(p => ({ g: p.g, w: p.w, fall: p.fall })), open, goal);
+        const k = parts.filter(p => p.g == null).length, where = k === 1 ? `in «${esc(state.parts[open].name)}»` : `in jedem der ${k} offenen Teile`;
+        return n == null ? `Eine ${short(goal)} ist auch mit einer 6 ${where} nicht erreichbar.` : `Für eine ${short(goal)} brauchst du ${where} mindestens ${big(n.toFixed(1))}.`; })();
+}
+
 /** Rechnet alles neu und füllt die Ergebnisfelder, ohne die Eingaben neu zu zeichnen. */
 function sheetUpdate() {
   const sh = state.sheet, e = state.efz, b = state.bm, set = (k, html) => { const el = $(`[data-so="${k}"]`); if (el) el.innerHTML = html; };
   const fmt = (v, d = 1) => (v == null ? `<span class="muted">–</span>` : `<span class="${v < 4 ? "low" : ""}">${v.toFixed(d)}</span>`);
-  const it = sheetIt(), p = efzParts(), ipa = p.ipa ?? e.guess, w = Efz.WEIGHTS[e.mode];
+  const it = sheetIt(), p = efzParts(), ipa = p.ipa ?? e.guess, w = Efz.WEIGHTS[efzMode()];
   const parts = { ...p, ipa }, known = Object.keys(w).filter(k => parts[k] != null);
-  const total = p.ik == null ? null : Efz.total(parts, e.mode), exact = p.ik == null ? null : Calc.average(known.map(k => ({ g: parts[k], w: w[k] })));
+  const total = p.ik == null ? null : Efz.total(parts, efzMode()), exact = p.ik == null ? null : Calc.average(known.map(k => ({ g: parts[k], w: w[k] })));
   const sb = sheetBm(), rows = bmRows(sb), res = Bm.result(rows, b.guess, b.law), anyBm = rows.some(r => r.exp != null);
   const guessed = rows.filter(r => r.exp != null && Bm.SUBJ[r.k].exam && r.exam == null).length;
   const bmFut = Object.keys(SH_BM).reduce((a, k) => a + sb[k].nFut, 0) + (sh.cur < 9 ? rows.filter(r => r.exam != null).length : 0) + guessed;
@@ -1473,7 +1897,10 @@ function sheetUpdate() {
       ${v == null ? "" : ruler("h." + k, { slim: true, avg: v, target: goal, label: "Gesamtnote" })}
       <p class="muted small">${v == null ? "Trag unten Noten ein oder übernimm sie aus Excel." : fut ? `${plural(fut, "Prognose", "Prognosen")} eingerechnet. ${now}` : "Ohne Prognosen."}</p>`;
   };
-  hero("it", total, itFut, Calc.grade(e.goal), it.ikNow == null ? "" : `Ohne: Informatikkompetenzen bisher ${it.ikNow.toFixed(1)}.`);
+  if (state.preset?.id === "lehre") { const l = lehreNow(), miss = state.parts.filter(x => partGrade(x).g == null).length; hero("it", l.total, 0, Calc.grade(state.partsGoal), ""); const el = $("#h-it");
+    if (el && l.total != null) { $("p", el).textContent = miss ? `Vorläufig, ${plural(miss, "Teil fehlt", "Teile fehlen")}` : "Gesamtnote"; $("p.small", el).textContent = ""; }
+    if (el && l.total == null) $("p.small", el).textContent = "Leg die Teile deiner Abschlussnote an."; }
+  else hero("it", total, itFut, Calc.grade(e.goal), it.ikNow == null ? "" : `Ohne: Informatikkompetenzen bisher ${it.ikNow.toFixed(1)}.`);
   const expNow = Object.keys(Bm.SUBJ).map(k => sb[k].expNow).filter(v => v != null);
   hero("bm", anyBm ? res.total : null, bmFut, Calc.grade(b.goal), expNow.length ? `Ohne: Erfahrungsnoten bisher ⌀ ${Calc.tenth(Calc.mean(expNow)).toFixed(1)}.` : "");
 
@@ -1483,11 +1910,12 @@ function sheetUpdate() {
   $$("[data-goal]").forEach(i => i.setAttribute("aria-invalid", Calc.grade(i.value) == null));
   if (p.ik == null) need("efz", `<span class="muted">Trag zuerst Module und üK-Noten ein.</span>`);
   else if (eGoal == null) need("efz", `<span class="err">Die Wunschnote muss zwischen 1 und 6 liegen.</span>`);
+  else if (Efz.result(parts, efzMode()).fails.length) need("efz", `<span class="err">${Efz.result(parts, efzMode()).fails.map(k => (k === "ipa" ? "IPA" : "Informatikkompetenzen")).join(" und ")} unter 4: kein EFZ.</span> Beide müssen mindestens 4.0 sein.`);
   else if (p.ipa != null) need("efz", `Deine IPA ist bewertet (${p.ipa.toFixed(1)}). Gesamtnote ${big(total.toFixed(1))}${total >= eGoal - Calc.EPS ? `, <span class="good">Ziel erreicht</span>.` : `, unter dem Ziel ${short(eGoal)}.`}`);
   else {
-    const n = Efz.neededIpa(p, e.mode, eGoal);
-    need("efz", n == null ? `Eine ${short(eGoal)} ist nicht erreichbar. Mit einer 6 in der IPA gibt es ${Efz.total({ ...p, ipa: 6 }, e.mode).toFixed(1)}.`
-      : `Für eine ${short(eGoal)} brauchst du in der IPA mindestens ${big(n.toFixed(1))}${n === 4 && Efz.total({ ...p, ipa: 3.9 }, e.mode) >= eGoal - Calc.EPS ? ". Tiefer geht nicht, unter 4 ist die IPA nicht bestanden." : "."}`);
+    const n = Efz.neededIpa(p, efzMode(), eGoal);
+    need("efz", n == null ? `Eine ${short(eGoal)} ist nicht erreichbar. Mit einer 6 in der IPA gibt es ${Efz.total({ ...p, ipa: 6 }, efzMode()).toFixed(1)}.`
+      : `Für eine ${short(eGoal)} brauchst du in der IPA mindestens ${big(n.toFixed(1))}${n === 4 && Efz.total({ ...p, ipa: 3.9 }, efzMode()) >= eGoal - Calc.EPS ? ". Tiefer geht nicht, unter 4 ist die IPA nicht bestanden." : "."}`);
   }
   const open = rows.filter(r => r.exp != null && Bm.SUBJ[r.k].exam && r.exam == null);
   if (!anyBm) need("bm", `<span class="muted">Trag zuerst Semesternoten der Berufsmatura ein.</span>`);
@@ -1516,7 +1944,7 @@ function sheetUpdate() {
     $$("[data-ef]").forEach(i => i.setAttribute("aria-invalid", i.value.trim() !== "" && Calc.grade(i.value) == null));
     $("#sh-ipat").textContent = real ? "bewertet" : "Annahme";
     $("#sh-checks").innerHTML = check("IPA mindestens 4", ipa) + check("Informatikkompetenzen mindestens 4", p.ik) + check("Gesamtnote mindestens 4", total);
-  } else {
+  } else if ($("#sh-bmx")) {
     rows.forEach((r, i) => {
       const s = sb[r.k], f = res.fins[i], guess = Bm.SUBJ[r.k].exam && r.exam == null && r.exp != null;
       set("a." + r.k, s.avg == null ? "" : f2(s.avg));
@@ -1677,6 +2105,30 @@ function openForm(form, data, title, body, { del = "", ok = "Speichern" } = {}) 
   if (!dlg.open) dlg.showModal();
 }
 
+/** Vorlage wählen oder wechseln. first: erster Start (Knopf «Los geht's»). */
+function openPreset({ first = false } = {}) {
+  const cur = state.preset ?? { id: "inf", bm: true, abschluss: false };
+  const per = (id, sems) => PRESETS[id].periods({ sems });
+  const idx = (id, sems) => Math.max(1, per(id, sems).indexOf(semester(state.cur)?.name) + 1);
+  const opts = (id, sems = cur.sems) => per(id, sems).map((n, i) => `<option value="${i + 1}" ${i + 1 === idx(id, sems) ? "selected" : ""}>${esc(n)}</option>`).join("");
+  openForm("preset", { first: first ? "1" : "" }, first ? "Was machst du?" : "Vorlage &amp; Abschluss", `
+    ${first ? `<p class="muted" style="margin-top:-10px">Danach legt Notenstand passende Fächer an. Du kannst alles später ändern.</p>` : `<p class="muted" style="margin-top:-10px">Beim Wechsel bleiben alle Fächer und Noten erhalten, neue Fächer kommen nur dazu.</p>`}
+    <div class="pcards" role="radiogroup" aria-label="Vorlage">${Object.entries(PRESETS).map(([k, p]) => `<label class="pcard"><input type="radio" name="id" value="${k}" ${k === cur.id ? "checked" : ""}><b>${p.name}</b><span class="muted small">${p.hint}</span></label>`).join("")}</div>
+    <label class="check" id="p-bm" ${PRESETS[cur.id].hasBm ? "" : "hidden"}><input type="checkbox" name="bm" ${cur.bm ? "checked" : ""}><span>mit Berufsmatura (BM)</span></label>
+    <label class="f" id="p-sems" ${PRESETS[cur.id].hasSems ? "" : "hidden"}><span>Dauer der Lehre</span><select name="sems"><option value="6" ${cur.sems === 6 ? "selected" : ""}>3 Jahre (6 Semester)</option><option value="8" ${cur.sems === 6 ? "" : "selected"}>4 Jahre (8 Semester)</option></select></label>
+    <label class="f" id="p-cur"><span>Wo stehst du gerade?</span><select name="cur">${opts(cur.id)}</select></label>
+    <label class="check" id="p-end" ${PRESETS[cur.id].noEnd ? "hidden" : ""}><input type="checkbox" name="abschluss" ${cur.abschluss ? "checked" : ""}><span>Abschlussnote berechnen <span class="muted small">(Endnote, «Was brauche ich?», Bestehensregeln)</span></span></label>`,
+    { ok: first ? "Los geht's" : "Übernehmen" });
+  dlg.onchange = e => {
+    if (e.target.name !== "id" && e.target.name !== "sems") return;
+    const f = e.target.form, id = f.elements.id.value;
+    $("#p-bm").hidden = !PRESETS[id].hasBm;
+    $("#p-sems").hidden = !PRESETS[id].hasSems;
+    $("#p-end").hidden = !!PRESETS[id].noEnd;
+    $("#p-cur select").innerHTML = opts(id, +f.elements.sems.value);
+  };
+}
+
 function openSubject(id, { sem = state.cur, efz = "", more = false } = {}) {
   const s = subject(id);
   const schools = `<option value="">Keine</option>${state.schools.map(c => `<option value="${c.id}" ${c.id === s?.school ? "selected" : ""}>${esc(c.name)}</option>`).join("")}<option value="*">Neue Schule …</option>`;
@@ -1685,10 +2137,12 @@ function openSubject(id, { sem = state.cur, efz = "", more = false } = {}) {
     <div class="duo">${select("school", "Schule", schools)}${select("sem", "Semester", state.semesters.map(m => `<option value="${m.id}" ${m.id === (s?.sem ?? sem) ? "selected" : ""}>${esc(m.name)}</option>`).join(""))}</div>
     <div id="newschool" hidden>${field("newschool", "Name der neuen Schule", "", `type="text" maxlength="60"`)}</div>
     <div class="duo">${field("target", "Zielnote", short(s?.target ?? 5))}${field("final", "Zeugnisnote, falls beendet", s?.final == null ? "" : short(s.final))}</div>
+    ${state.preset?.id === "eth" ? field("weight", "Kreditpunkte (KP)", short(s?.weight ?? 4)) : ""}
     <details ${more || s?.efz ? "open" : ""}><summary>Weitere Angaben</summary><div>
-      ${select("efz", "Zählt für die Endnote EFZ als", areaOptions(s?.efz ?? efz))}
-      ${state.efz.mode === "bms" ? select("bm", "Zählt für die Berufsmatura als", bmOptions(s?.bm ?? "auto", s?.name, s?.efz)) : ""}
-      ${field("weight", "Gewicht im Semesterschnitt (1 = normal)", short(s?.weight ?? 1))}</div></details>`, { del: s ? "del-subject" : "" });
+      ${state.preset?.id === "inf" ? select("efz", "Zählt für die Endnote EFZ als", areaOptions(s?.efz ?? efz)) : ""}
+      ${state.preset?.id === "lehre" && state.parts.length ? select("part", "Zählt für den Abschluss als", `<option value="">Nicht</option>${state.parts.map(p => `<option value="${p.id}" ${p.id === s?.part ? "selected" : ""}>${esc(p.name)}</option>`).join("")}`) : ""}
+      ${state.preset?.bm ? select("bm", "Zählt für die Berufsmatura als", bmOptions(s?.bm ?? "auto", s?.name, s?.efz)) : ""}
+      ${state.preset?.id === "eth" ? "" : field("weight", "Gewicht im Semesterschnitt (1 = normal)", short(s?.weight ?? 1))}</div></details>`, { del: s ? "del-subject" : "" });
 }
 function openGrade({ id = "", gid = "", test = "", sem = state.cur }) {
   const t = state.tests.find(x => x.id === test), s = subject(t?.subject ?? id), g = s?.grades.find(x => x.id === gid);
@@ -1744,7 +2198,7 @@ function addSchool(name) {
   state.schools.push({ id, name, c }); return id;
 }
 /** Zeugnisnote setzen beendet das Fach: geplante Tests entfallen. */
-function finish(s, final) { s.final = final; state.tests = state.tests.filter(t => t.subject !== s.id); }
+function finish(s, final) { s.final = preset().step === .25 ? Calc.quarter(final) : final; state.tests = state.tests.filter(t => t.subject !== s.id); }
 
 const submit = {
   subject(v, n, d, fail) {
@@ -1753,8 +2207,8 @@ const submit = {
     if (v.school === "*" && !v.newschool.trim()) return fail("newschool", "Gib der neuen Schule einen Namen.");
     if (!Calc.validGrade(n("target"))) return fail("target", "Die Zielnote muss zwischen 1 und 6 liegen.");
     if (v.final.trim() && !Calc.validGrade(n("final"))) return fail("final", "Die Zeugnisnote muss zwischen 1 und 6 liegen.");
-    if (!Calc.validWeight(n("weight"))) return fail("weight", "Das Gewicht muss eine Zahl über 0 sein.");
-    const data = { name, school: v.school === "*" ? addSchool(v.newschool) : v.school || null, sem: v.sem, target: n("target"), weight: n("weight"), efz: v.efz, bm: v.bm ?? subject(d.id)?.bm ?? "auto" };
+    if (!Calc.validWeight(n("weight"))) return fail("weight", state.preset?.id === "eth" ? "Die Kreditpunkte müssen eine Zahl über 0 sein." : "Das Gewicht muss eine Zahl über 0 sein.");
+    const data = { name, school: v.school === "*" ? addSchool(v.newschool) : v.school || null, sem: v.sem, target: n("target"), weight: n("weight"), efz: v.efz ?? subject(d.id)?.efz ?? "", part: v.part ?? subject(d.id)?.part ?? "", bm: v.bm ?? subject(d.id)?.bm ?? "auto" };
     let s = subject(d.id);
     s ? Object.assign(s, data) : state.subjects.push(s = { id: uid(), ...data, final: null, grades: [] });
     v.final.trim() ? finish(s, n("final")) : s.final = null;
@@ -1799,6 +2253,19 @@ const submit = {
     const name = v.name.trim(); if (!name) return fail("name", "Gib einen Namen ein.");
     const list = d.kind === "uk" ? state.sheet.uk : state.sheet.mods, m = list.find(x => x.id === d.id), data = d.kind === "uk" ? { name } : { name, sem: +v.sem };
     m ? Object.assign(m, data) : list.push({ id: uid(), ...data, g: null });
+  },
+  preset(v) {
+    undoState = JSON.stringify(state);
+    const p = { id: v.id, bm: v.bm === "on", abschluss: v.abschluss === "on", sems: +v.sems }, old = state.preset;
+    const same = old && old.id === p.id && (!PRESETS[p.id].hasSems || presetOf(old).sems === presetOf(p).sems);
+    if (same) {
+      // Nur Einstellungen geändert: Semester und Fächer bleiben, wie sie sind.
+      const addBm = p.bm && !old.bm;
+      state.preset = presetOf(p);
+      if (addBm) addStart(state, BM_START, state.cur);
+    } else applyPreset(state, p, { cur: +v.cur || 1 });
+    location.hash = "#/";
+    if (old) setTimeout(() => toast("Vorlage gespeichert", true));
   },
   schools(v) {
     for (const c of state.schools) c.name = v["s_" + c.id]?.trim() || c.name;
@@ -1846,6 +2313,11 @@ const acts = {
   reopen: d => change("Fach wieder geöffnet", () => { subject(d.id).final = null; }),
   "new-sem": () => openSem("new"), "past-sem": () => openSem("past"), "edit-sem": d => openSem("edit", d.id),
   schools: () => { $("#menu").hidePopover(); openSchools(); },
+  preset: () => { $("#menu").hidePopover(); openPreset(); },
+  "menu-close": () => $("#menu").hidePopover(),
+  "seen-efz43": () => { state.seen.efz43 = true; save(); render(); },
+  "add-part": () => { state.parts.push({ id: uid(), name: `Teil ${state.parts.length + 1}`, w: 25, fall: false, g: "" }); save(); render(); $(`[data-part="${state.parts.at(-1).id}"][data-k="name"]`)?.select(); },
+  "del-part": d => change("Teil entfernt", () => { state.parts = state.parts.filter(x => x.id !== d.id); state.subjects.forEach(s => { if (s.part === d.id) s.part = ""; }); }),
   close: () => dlg.close(),
   "del-grade": d => change("Note gelöscht", () => { const s = subject(d.id); s.grades = s.grades.filter(g => g.id !== d.gid); }),
   "del-test": d => change("Test gelöscht", () => { state.tests = state.tests.filter(t => t.id !== d.id); }),
@@ -1887,7 +2359,7 @@ const acts = {
 function press(group, btn) { $$("button", group).forEach(x => { const on = x === btn; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); movePill(group); }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (b) return acts[b.dataset.act](b.dataset);
-  const m = e.target.closest("[data-mode]");
+  const m = e.target.closest("#mode [data-mode]");   // nur der Umschalter im Rechner (das Anmeldeformular hat auch data-mode)
   if (m) { state.calc.mode = m.dataset.mode; save(); press($("#mode"), m); $("#goalform").hidden = m.dataset.mode === "avg"; calcResult(); }
   const t = e.target.closest("[data-theme-set]"); if (t) { state.theme = t.dataset.themeSet; save(); applyTheme(); }
 });
@@ -1897,6 +2369,25 @@ app.addEventListener("input", e => {
   else if (d.cf) { state.calc[d.cf] = t.value; save(); calcResult(); }
   else if (d.cs) { state.calc.subs[d.cs].w = t.value; save(); calcResult(); }
   else if (d.ef) { state.efz[d.ef] = t.value; save(); sheetUpdate(); }
+  else if (d.part) {
+    const p = state.parts.find(x => x.id === d.part);
+    if (d.k === "fall") p.fall = t.checked;
+    else if (d.k === "w") { const w = Calc.parse(t.value); const ok = w != null && w > 0 && w <= 100; t.setAttribute("aria-invalid", !ok); if (!ok) return; p.w = w; }
+    else if (d.k === "g") { const ok = !t.value.trim() || Calc.grade(t.value) != null; t.setAttribute("aria-invalid", !ok); p.g = t.value; }
+    else p.name = t.value.slice(0, 60) || "Teil";
+    save(); lehreUpdate(); if ($("#h-it")) sheetUpdate();
+  }
+  else if (d.mg || d.me || t.id === "mt-guess") {
+    const raw = t.value.trim(), g = Calc.grade(raw), bad = raw !== "" && g == null || t.id === "mt-guess" && g == null;
+    t.setAttribute("aria-invalid", bad); if (bad) return;
+    if (t.id === "mt-guess") state.matur.guess = Matur.round(g);
+    else if (d.mg) { const [k, i] = d.mg.split("|"); state.matur.grid[k][+i] = g; }
+    else { const [k, x] = d.me.split("|"); state.matur.exam[k][x] = g; }
+    save(); maturUpdate();
+  }
+  else if (t.id === "mt-goal") { state.matur.goal = t.value; save(); maturUpdate(); }
+  else if (t.id === "eth-goal" || t.id === "eth-kp") { state.eth[t.id.slice(4)] = t.value; save(); ethUpdate(); }
+  else if (t.id === "lp-goal") { state.partsGoal = t.value; save(); lehreUpdate(); if ($("#h-it")) sheetUpdate(); }
   else if (d.goal) { state[d.goal].goal = t.value; save(); sheetUpdate(); }
   else if (t.id === "sh-law") { state.bm.law = t.value; state.bm.guess = Bm.round(state.bm.guess, t.value); save(); render(); }
   else if (t.id === "sh-guess") { const g = Calc.grade(t.value); t.setAttribute("aria-invalid", g == null); if (g != null) { state.bm.guess = Bm.round(g, state.bm.law); save(); sheetUpdate(); } }
@@ -1986,9 +2477,6 @@ const authMsg = e => ({
   offline: "Keine Verbindung zum Internet.",
 }[e.code] ?? `Das hat nicht geklappt (${e.message}).`);
 
-/** Hat dieser Browser schon eigene Noten? */
-const hasData = st => st.subjects.length > 0 || st.sheet.mods.length > 0 || st.sheet.uk.length > 0
-  || Object.values(st.sheet.bm).some(a => a.some(v => v != null)) || st.semesters.some(s => Object.keys(s.avg).length);
 function setSync(st, msg = "") { sync = { st, msg }; cloudUi(); }
 /** Wird bei jedem Speichern aufgerufen: merkt sich die Änderung und lädt sie kurz danach hoch. */
 function markChanged() {
@@ -2195,6 +2683,8 @@ document.addEventListener("visibilitychange", () => { if (!me()) return; if (doc
 
 lastJson = JSON.stringify(state);
 applyTheme(); save(); render(); cloudUi();
+// Erster Start: Vorlage wählen (nicht angemeldet und noch keine Daten; die Testseite lädt mit ?test).
+if (!state.preset && !hasData(state) && !me() && !location.search.includes("test")) openPreset({ first: true });
 if (cloudOn() && me()) pull({ first: !cloud.base });
 </script>
 </body>
